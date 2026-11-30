@@ -119,3 +119,9 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Hosting
+
+The live site runs on Vercel at https://v0-poetry-shelf.vercel.app (project `verse-flow`).
+Every push to `main` deploys automatically. `api/shelf.ts` relays requests to the shelf
+backend on Lovable Cloud, so the backend needs no changes for the Vercel address.
