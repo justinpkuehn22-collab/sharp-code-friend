@@ -3,6 +3,7 @@ import { masterExamples } from "@/data/master-examples";
 import { worldPoems } from "@/data/world-poems";
 import { bookLines } from "@/data/book-lines";
 import { songLines } from "@/data/song-lines";
+import { listenUrl, lyricsUrl, modernSongs } from "@/data/modern-songs";
 import { themeProfile } from "@/lib/poem-themes";
 import { shuffled } from "@/lib/critique-coach";
 import { spineName } from "@/lib/world-shelf";
@@ -20,6 +21,9 @@ export interface Great {
   note: string;
   save: { title: string; author: string; content: string; tags?: string[] };
   masterId?: string;
+  // Songs whose words aren't printed here: where to listen and read them
+  links?: { listen: string; lyrics: string };
+  extraThemes?: string[];
 }
 
 const firstLines = (text: string, n: number) => text.split("\n").filter((l) => l.trim()).slice(0, n).join("\n");
@@ -75,7 +79,20 @@ export const greats: Great[] = [
     note: s.note,
     save: { title: s.song, author: s.artist, content: s.line, tags: ["song"] },
   })),
-].map((g) => ({ ...g, themes: themesOf(`${g.title}\n${g.lines}\n${g.note}`) }));
+  ...modernSongs.map<Omit<Great, "themes">>((m) => ({
+    key: `modern-${m.id}`,
+    kind: "song",
+    title: m.song,
+    poet: m.artist,
+    shortName: m.artist,
+    detail: `${m.year} · song`,
+    lines: "",
+    note: m.note,
+    save: { title: m.song, author: m.artist, content: `${m.note}\n\nListen: ${listenUrl(m)}`, tags: ["song"] },
+    links: { listen: listenUrl(m), lyrics: lyricsUrl(m) },
+    extraThemes: m.themes,
+  })),
+].map((g) => ({ ...g, themes: [...new Set([...(g.extraThemes ?? []), ...themesOf(`${g.title}\n${g.lines}\n${g.note}`)])].slice(0, 3) }));
 
 export type Category = "all" | "poems" | "world" | "books" | "songs";
 export const categories: Array<{ id: Category; label: string }> = [
