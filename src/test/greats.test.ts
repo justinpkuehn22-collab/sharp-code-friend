@@ -37,3 +37,16 @@ describe("quick looks", () => {
     expect(picked.every((g) => g.themes.includes(theme))).toBe(true);
   });
 });
+
+describe("modern songs", () => {
+  it("link out for the lyrics instead of printing them", async () => {
+    const { greats } = await import("@/lib/greats");
+    const modern = greats.filter((g) => g.key.startsWith("modern-"));
+    expect(modern.length).toBeGreaterThan(15);
+    for (const g of modern) {
+      expect(g.lines).toBe("");
+      expect(g.links?.listen).toMatch(/^https:\/\/open\.spotify\.com\/search\//);
+      expect(g.links?.lyrics).toMatch(/^https:\/\/genius\.com\/search\?q=/);
+    }
+  });
+});

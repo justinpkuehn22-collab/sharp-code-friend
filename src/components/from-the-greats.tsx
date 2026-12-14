@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { BookOpen, Check, ChevronLeft, ChevronRight, Library, PenLine, Shuffle, Star } from "lucide-react";
+import { BookOpen, Check, ChevronLeft, ChevronRight, ExternalLink, Library, Music, PenLine, Shuffle, Star } from "lucide-react";
 import { toast } from "sonner";
 import type { WritingPrompt } from "@/data/writing-prompts";
 import { categories, rotation, themeCounts, type Category, type Great } from "@/lib/greats";
@@ -122,7 +122,21 @@ export const FromTheGreats = ({ isAdmin, onWrite, onOpenLibrary }: FromTheGreats
                   {g.original.text}
                 </p>
               )}
-              <blockquote
+{g.links ? (
+                // Words still under copyright aren't printed here: what the song does, and a tap to hear it
+                <div className="mt-3 flex min-h-0 flex-1 flex-col gap-3 border-l-2 border-amber-400/40 pl-3">
+                  <p className="min-h-0 flex-1 overflow-y-auto font-body text-sm leading-relaxed text-amber-50/85">{g.note}</p>
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    <a href={g.links.listen} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 rounded-full border border-amber-300/40 px-3 py-1 text-xs text-amber-50 hover:bg-white/5">
+                      <Music size={12} aria-hidden="true" /> Listen
+                    </a>
+                    <a href={g.links.lyrics} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 rounded-full border border-amber-300/40 px-3 py-1 text-xs text-amber-50 hover:bg-white/5">
+                      <ExternalLink size={12} aria-hidden="true" /> Read the lyrics
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <blockquote
                 className={cn(
                   "mt-2 min-h-0 flex-1 overflow-y-auto whitespace-pre-line border-l-2 border-amber-400/40 pl-2 font-body italic leading-relaxed text-amber-50/90",
                   g.kind === "book" || g.kind === "song" ? "text-base" : "text-sm",
@@ -130,14 +144,15 @@ export const FromTheGreats = ({ isAdmin, onWrite, onOpenLibrary }: FromTheGreats
               >
                 {g.kind === "book" || g.kind === "song" ? `“${g.lines}”` : g.lines}
               </blockquote>
-              <p className="mt-2 line-clamp-4 shrink-0 text-xs leading-relaxed text-amber-100/60">{g.note}</p>
+              )}
+              {!g.links && <p className="mt-2 line-clamp-4 shrink-0 text-xs leading-relaxed text-amber-100/60">{g.note}</p>}
               {isAdmin && (
                 <div className="mt-3 flex shrink-0 flex-wrap items-center gap-2">
                   {onWrite && (
                     <button
                       type="button"
                       onClick={() =>
-                        onWrite({ id: `great-${g.key}`, mood: "reflection", prompt: `After ${g.shortName}: “${g.lines.split("\n")[0]}”` })
+                        onWrite({ id: `great-${g.key}`, mood: "reflection", prompt: g.lines ? `After ${g.shortName}: “${g.lines.split("\n")[0]}”` : `After ${g.shortName}, “${g.title}”: ${g.note}` })
                       }
                       className="brass-plate flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-stone-900"
                     >
