@@ -4,10 +4,12 @@ import { moodLabels, moods, type Mood, type Poem } from "@/data/poems";
 import type { WritingPrompt } from "@/data/writing-prompts";
 import { pickPrompts } from "@/lib/writing-prompts";
 import { cn } from "@/lib/utils";
+import { GreatsCarousel } from "@/components/greats-carousel";
 
 interface WritingPromptsProps {
   poems: Poem[];
   onWrite: (prompt: WritingPrompt) => void;
+  onOpenLibrary?: () => void;
 }
 
 const chip = (active: boolean) =>
@@ -17,7 +19,7 @@ const chip = (active: boolean) =>
   );
 
 // Admin only: ideas for the next poem, leaning toward themes the shelf has fewest of
-export const WritingPrompts = ({ poems, onWrite }: WritingPromptsProps) => {
+export const WritingPrompts = ({ poems, onWrite, onOpenLibrary }: WritingPromptsProps) => {
   const [mood, setMood] = useState<Mood | null>(null);
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1000) + 1);
   const prompts = useMemo(() => pickPrompts(poems, mood, 3, seed), [poems, mood, seed]);
@@ -58,13 +60,15 @@ export const WritingPrompts = ({ poems, onWrite }: WritingPromptsProps) => {
             <button
               type="button"
               onClick={() => onWrite(p)}
-              className="flex items-center gap-1.5 self-start rounded-full bg-amber-600 px-3 py-1 text-xs font-semibold text-amber-50 hover:bg-amber-500"
+              className="brass-plate flex items-center gap-1.5 self-start rounded-full px-3 py-1 text-xs font-semibold text-stone-900"
             >
               <PenLine size={12} aria-hidden="true" /> Write this
             </button>
           </li>
         ))}
       </ul>
+
+      <GreatsCarousel onWrite={onWrite} onOpenLibrary={onOpenLibrary} />
     </section>
   );
 };
