@@ -1,11 +1,10 @@
 import { useMemo, useRef, useState } from "react";
-import { BookOpen, Check, ChevronLeft, ChevronRight, ExternalLink, Library, Music, PenLine, Shuffle, Star } from "lucide-react";
-import { toast } from "sonner";
+import { BookOpen, ChevronLeft, ChevronRight, ExternalLink, Library, Music, PenLine, Shuffle } from "lucide-react";
 import type { WritingPrompt } from "@/data/writing-prompts";
 import { categories, rotation, themeCounts, type Category, type Great } from "@/lib/greats";
 import { SaveMasterButton } from "@/components/save-master-button";
 import { masterExamples } from "@/data/master-examples";
-import { favoriteId, usePoemStore } from "@/stores/poem-store";
+import { SaveGreatButton as SaveButton } from "@/components/save-great-button";
 import { cn } from "@/lib/utils";
 
 interface FromTheGreatsProps {
@@ -17,36 +16,8 @@ interface FromTheGreatsProps {
 
 const today = () => Math.floor(Date.now() / 86_400_000);
 
-const SaveButton = ({ great }: { great: Great }) => {
-  const { poems, addFavorite, deletePoem } = usePoemStore();
-  const { title, author, content, tags } = great.save;
-  const id = favoriteId(title, author);
-  const saved = poems.some((p) => p.id === id);
-  return (
-    <button
-      type="button"
-      aria-pressed={saved}
-      onClick={() => {
-        if (saved) {
-          deletePoem(id);
-          toast.success(`Took "${title}" off your shelf.`);
-        } else {
-          addFavorite({ title, author, content, tags });
-          toast.success(`"${title}" is on your favorites shelf.`);
-        }
-      }}
-      className={cn(
-        "flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition",
-        saved ? "border border-amber-300/40 text-amber-100" : "border border-amber-300/50 text-amber-50 hover:bg-white/5",
-      )}
-    >
-      {saved ? <Check size={11} aria-hidden="true" /> : <Star size={11} aria-hidden="true" />}
-      {saved ? "On your shelf" : "Save to my shelf"}
-    </button>
-  );
-};
 
-const kindLabel = { poem: "Poem", world: "World poem", book: "From a novel", song: "Song" } as const;
+const kindLabel = { poem: "Poem", world: "World poem", book: "From a book", song: "Song" } as const;
 
 const chip = (active: boolean) =>
   cn(
@@ -173,7 +144,7 @@ export const FromTheGreats = ({ isAdmin, onWrite, onOpenLibrary }: FromTheGreats
           >
             <BookOpen size={22} aria-hidden="true" />
             <span className="font-display text-sm">Open the whole library</span>
-            <span className="text-[11px] text-amber-100/50">Classics and world poems</span>
+            <span className="text-[11px] text-amber-100/50">Poems, world poems, books and songs</span>
           </button>
         )}
       </div>

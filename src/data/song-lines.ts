@@ -1,4 +1,4 @@
-// Lines from great songs. Only songs published before 1929, which are in the public
+// Lines from great songs. Only songs published in 1930 or earlier, which are in the public
 // domain in the US, so their words can live on the site. The notes are ours.
 export interface SongLine {
   id: string;
@@ -129,5 +129,85 @@ export const songLines: SongLine[] = [
     year: 1882,
     line: "Oh Shenandoah, I long to see you",
     note: "A river-men's and sailors' song of longing, passed from voice to voice before anyone printed it.",
+  },
+  {
+    id: "ball-game",
+    song: "Take Me Out to the Ball Game",
+    artist: "Jack Norworth & Albert Von Tilzer",
+    year: 1908,
+    line: "Take me out to the ball game,\nTake me out with the crowd;\nBuy me some peanuts and Cracker Jack,\nI don't care if I never get back.",
+    note: "Written on a train by a man who'd never been to a game. Sung at the seventh-inning stretch ever since.",
+  },
+  {
+    id: "over-there",
+    song: "Over There",
+    artist: "George M. Cohan",
+    year: 1917,
+    line: "Over there, over there,\nSend the word, send the word over there,\nThat the Yanks are coming, the Yanks are coming",
+    note: "Written the morning America entered the First World War. The bugle-call melody is three notes.",
+  },
+  {
+    id: "bill-bailey",
+    song: "Bill Bailey, Won't You Please Come Home",
+    artist: "Hughie Cannon",
+    year: 1902,
+    line: "Won't you come home, Bill Bailey, won't you come home?",
+    note: "A ragtime plea from a woman who threw her man out and wants him back. A jazz standard for a hundred years.",
+  },
+  {
+    id: "after-youve-gone",
+    song: "After You've Gone",
+    artist: "Turner Layton & Henry Creamer",
+    year: 1918,
+    line: "After you've gone and left me crying,\nAfter you've gone, there's no denying,\nYou'll feel blue, you'll feel sad",
+    note: "A warning dressed as a breakup song: you'll miss me more than you think. Bessie Smith and Louis Armstrong both made it theirs.",
+  },
+  {
+    id: "aint-misbehavin",
+    song: "Ain't Misbehavin'",
+    artist: "Fats Waller & Andy Razaf",
+    year: 1929,
+    line: "No one to talk with, all by myself,\nNo one to walk with, but I'm happy on the shelf,\nAin't misbehavin', savin' my love for you.",
+    note: "Waller claimed he wrote the tune in forty-five minutes. Being happy on the shelf, waiting for one person.",
+  },
+  {
+    id: "singin-in-the-rain",
+    song: "Singin' in the Rain",
+    artist: "Arthur Freed & Nacio Herb Brown",
+    year: 1929,
+    line: "I'm singin' in the rain, just singin' in the rain,\nWhat a glorious feelin', I'm happy again.",
+    note: "Written for an early talkie in 1929; Gene Kelly's dance came twenty-three years later. Bad weather, good mood.",
+  },
+  {
+    id: "happy-days",
+    song: "Happy Days Are Here Again",
+    artist: "Milton Ager & Jack Yellen",
+    year: 1929,
+    line: "Happy days are here again,\nThe skies above are clear again",
+    note: "Released just as the stock market crashed. Barbra Streisand later sang it slow and sad, and it made more sense.",
+  },
+  {
+    id: "home-on-the-range",
+    song: "Home on the Range",
+    artist: "Brewster Higley & Daniel Kelley",
+    year: 1873,
+    line: "Oh, give me a home where the buffalo roam,\nWhere the deer and the antelope play,\nWhere seldom is heard a discouraging word,\nAnd the skies are not cloudy all day.",
+    note: "A Kansas doctor's poem set to music by a friend. The state song of Kansas, and the cowboy's anthem.",
+  },
+  {
+    id: "deep-river",
+    song: "Deep River",
+    artist: "Traditional spiritual",
+    year: 1876,
+    line: "Deep river, my home is over Jordan.\nDeep river, Lord, I want to cross over into campground.",
+    note: "Crossing the Jordan meant heaven and, quietly, freedom across the Ohio River. Arranged by Harry T. Burleigh in 1916.",
+  },
+  {
+    id: "beautiful-dreamer",
+    song: "Beautiful Dreamer",
+    artist: "Stephen Foster",
+    year: 1864,
+    line: "Beautiful dreamer, wake unto me,\nStarlight and dewdrops are waiting for thee",
+    note: "Published just after Foster died, poor, in a New York hotel at thirty-seven. A serenade sung to someone asleep.",
   },
 ];
