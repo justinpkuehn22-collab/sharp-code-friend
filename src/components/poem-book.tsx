@@ -59,6 +59,12 @@ const PoemBookSpine = ({ poem, index, size = 0.5, onOpen }: PoemBookProps) => {
   // Chinese, Japanese and Korean titles read top to bottom on the spine, as they would in print
   const verticalScript = world && /^(zh|ja|ko)/.test(world.lang);
   const spineTitle = verticalScript ? world.originalTitle : title;
+  const author = isFavorite ? (world ? spineName(world) : surname(poem.author)) : "";
+  // Text shrinks to fit the spine: the title along its height, the author across its width
+  const fit = {
+    "--title-len": Math.max(4, spineTitle.length),
+    "--author-len": Math.max(3, author.length),
+  } as CSSProperties;
 
   return (
     <button
@@ -73,7 +79,7 @@ const PoemBookSpine = ({ poem, index, size = 0.5, onOpen }: PoemBookProps) => {
         "h-[calc(var(--book-h)*0.85)] w-[calc(var(--book-w)*0.85)] sm:h-[var(--book-h)] sm:w-[var(--book-w)]",
         binding,
       )}
-      style={{ "--book-h": `${height}px`, "--book-w": `${width}px` } as CSSProperties}
+      style={{ "--book-h": `${height}px`, "--book-w": `${width}px`, ...fit } as CSSProperties}
       aria-label={`Open poem: ${title}${isFavorite && poem.author ? ` by ${poem.author}` : ""}${poem.mood ? ` (${moodLabels[poem.mood]})` : ""}`}
     >
       {/* Leather grain */}
@@ -89,7 +95,9 @@ const PoemBookSpine = ({ poem, index, size = 0.5, onOpen }: PoemBookProps) => {
         className={cn(
           "absolute left-1/2 top-1/2 max-h-[85%] -translate-x-1/2 -translate-y-1/2 overflow-hidden text-ellipsis whitespace-nowrap",
           verticalScript ? "[text-orientation:upright]" : "rotate-180",
-          "font-display text-[9px] font-bold drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] [writing-mode:vertical-rl] sm:text-[11px]",
+          "font-display font-bold drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] [writing-mode:vertical-rl]",
+          // Up to 11px, smaller when a long title would otherwise be cut off
+          "text-[min(9px,calc(var(--book-h)*0.85*0.78/(var(--title-len)*0.58)))] sm:text-[min(11px,calc(var(--book-h)*0.78/(var(--title-len)*0.58)))]",
           lightCloth ? "text-stone-900 drop-shadow-none" : "text-white/90",
           "transition-all duration-500 group-hover:tracking-wider group-hover:text-white group-hover:drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]",
         )}
@@ -97,14 +105,24 @@ const PoemBookSpine = ({ poem, index, size = 0.5, onOpen }: PoemBookProps) => {
         <span lang={verticalScript ? world.lang : undefined}>{spineTitle}</span>
       </span>
 
-      {isFavorite && (
+      {isFavorite ? (
         <span
           className={cn(
-            "absolute bottom-1.5 left-1/2 -translate-x-1/2 text-[7px] font-semibold uppercase tracking-wider",
-            lightCloth ? "text-stone-800/80" : "text-amber-100/70",
+            "absolute bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap font-semibold uppercase leading-none tracking-[0.04em]",
+            // The poet's name always fits across the spine
+            "text-[min(7px,calc((var(--book-w)*0.85-6px)/(var(--author-len)*0.72)))] sm:text-[min(8px,calc((var(--book-w)-6px)/(var(--author-len)*0.72)))]",
+            lightCloth ? "text-stone-800/80" : "text-amber-100/75",
           )}
         >
-          {(world ? spineName(world) : surname(poem.author)).slice(0, 8)}
+          {author}
+        </span>
+      ) : (
+        // JK's own poems carry his signature at the foot of the spine
+        <span
+          className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[12px] font-bold leading-none text-amber-200/85 sm:text-[14px]"
+          style={{ fontFamily: "'Dancing Script', cursive" }}
+        >
+          JK
         </span>
       )}
 

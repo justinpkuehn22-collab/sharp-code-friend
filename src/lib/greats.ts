@@ -2,12 +2,15 @@
 import { masterExamples } from "@/data/master-examples";
 import { worldPoems } from "@/data/world-poems";
 import { bookLines } from "@/data/book-lines";
+import { songLines } from "@/data/song-lines";
+import { themeProfile } from "@/lib/poem-themes";
 import { shuffled } from "@/lib/critique-coach";
 import { spineName } from "@/lib/world-shelf";
 
 export interface Great {
   key: string;
-  kind: "poem" | "world" | "book";
+  kind: "poem" | "world" | "book" | "song";
+  themes: string[]; // what it's about, strongest first
   title: string;
   poet: string;
   shortName: string; // Bashō, Li Bai, Dickinson
@@ -22,8 +25,11 @@ export interface Great {
 const firstLines = (text: string, n: number) => text.split("\n").filter((l) => l.trim()).slice(0, n).join("\n");
 const lastName = (name: string) => name.split(/[\s,]+/).filter(Boolean).pop() ?? name;
 
+const themesOf = (text: string) =>
+  [...themeProfile(text).themes.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t).slice(0, 3);
+
 export const greats: Great[] = [
-  ...masterExamples.map<Great>((m) => ({
+  ...masterExamples.map<Omit<Great, "themes">>((m) => ({
     key: `master-${m.id}`,
     kind: "poem",
     title: m.poem,
@@ -35,7 +41,7 @@ export const greats: Great[] = [
     save: { title: m.poem, author: m.poet, content: m.lines, tags: ["excerpt"] },
     masterId: m.id,
   })),
-  ...worldPoems.map<Great>((w) => ({
+  ...worldPoems.map<Omit<Great, "themes">>((w) => ({
     key: `world-${w.id}`,
     kind: "world",
     title: w.title,
@@ -47,7 +53,7 @@ export const greats: Great[] = [
     note: w.note,
     save: { title: w.title, author: w.poet, content: w.translation },
   })),
-  ...bookLines.map<Great>((b) => ({
+  ...bookLines.map<Omit<Great, "themes">>((b) => ({
     key: `book-${b.id}`,
     kind: "book",
     title: b.book,
@@ -58,12 +64,46 @@ export const greats: Great[] = [
     note: b.note,
     save: { title: `From ${b.book.replace(/\s*\(.*\)/, "")}`, author: b.author, content: b.line, tags: ["book"] },
   })),
-];
+  ...songLines.map<Omit<Great, "themes">>((s) => ({
+    key: `song-${s.id}`,
+    kind: "song",
+    title: s.song,
+    poet: s.artist,
+    shortName: s.artist.split(/,| sung by | & /)[0].trim(),
+    detail: `${s.year} · song`,
+    lines: s.line,
+    note: s.note,
+    save: { title: s.song, author: s.artist, content: s.line, tags: ["song"] },
+  })),
+].map((g) => ({ ...g, themes: themesOf(`${g.title}\n${g.lines}\n${g.note}`) }));
 
-// A mix of poems, world poems and book lines, in a new order each day (or on request)
-export const rotation = (seed: number, count = 12): Great[] => {
-  const byKind = (k: Great["kind"]) => shuffled(greats.filter((g) => g.kind === k), seed);
-  const lists = [byKind("poem"), byKind("book"), byKind("world")];
+export type Category = "all" | "poems" | "world" | "books" | "songs";
+export const categories: Array<{ id: Category; label: string }> = [
+  { id: "all", label: "Everything" },
+  { id: "poems", label: "Poems" },
+  { id: "world", label: "World poems" },
+  { id: "books", label: "Books" },
+  { id: "songs", label: "Songs" },
+];
+const kindsFor: Record<Category, Great["kind"][]> = {
+  all: ["poem", "book", "song", "world"],
+  poems: ["poem"],
+  world: ["world"],
+  books: ["book"],
+  songs: ["song"],
+};
+
+// The themes worth offering as quick filters: ones at least a few passages share
+export const themeCounts = (list: Great[] = greats): Array<[string, number]> => {
+  const counts = new Map<string, number>();
+  for (const g of list) for (const t of g.themes) counts.set(t, (counts.get(t) ?? 0) + 1);
+  return [...counts].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]);
+};
+
+// A mix of the chosen kinds, in a new order each day (or on request), taking turns by kind
+export const rotation = (seed: number, count = 12, category: Category = "all", theme: string | null = null): Great[] => {
+  const pool = greats.filter((g) => kindsFor[category].includes(g.kind) && (!theme || g.themes.includes(theme)));
+  const lists = kindsFor[category].map((k) => shuffled(pool.filter((g) => g.kind === k), seed));
   const out: Great[] = [];
   for (let i = 0; out.length < count && lists.some((l) => l[i]); i++) for (const l of lists) if (l[i] && out.length < count) out.push(l[i]);
   return out;
