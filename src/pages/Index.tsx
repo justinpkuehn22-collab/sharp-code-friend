@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchBackendFeatures } from "@/services/shelf-service";
-import { Check, CloudOff, Eye, Loader2, Plus } from "lucide-react";
+import { Check, CloudOff, Eye, Loader2, Plus, BookOpen } from "lucide-react";
 import { toast } from "sonner";
 import { usePoemStore } from "@/stores/poem-store";
 import { useSessionStore } from "@/stores/session-store";
@@ -258,10 +258,19 @@ export const Index = () => {
 
           {favoriteShelves.length > 0 && (
             <>
-              <div className="flex justify-center pt-8">
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-8">
                 <span className="brass-plate rounded-sm px-4 py-0.5 font-display text-[11px] font-semibold uppercase tracking-[0.3em] text-stone-900">
                   JK's favorites
                 </span>
+                {isAdmin && canFavorite && (
+                  <button
+                    type="button"
+                    onClick={() => setLibraryOpen(true)}
+                    className="flex items-center gap-1.5 rounded-full border border-amber-300/40 px-3 py-0.5 text-[11px] text-amber-100/80 hover:text-amber-50"
+                  >
+                    <BookOpen size={12} aria-hidden="true" /> Browse the library
+                  </button>
+                )}
               </div>
               {favoriteShelves.map((books, shelfIdx) => (
                 <Shelf key={`fav-${shelfIdx}`} books={books} bookIndex={bookIndex} sizes={sizes} onOpen={setOpenId} />
@@ -271,7 +280,7 @@ export const Index = () => {
 
           <div className="pb-6 pt-6" />
 
-          {isAdmin && <WritingPrompts poems={own} onWrite={writeNew} />}
+          {isAdmin && <WritingPrompts poems={own} onWrite={writeNew} onOpenLibrary={canFavorite ? () => setLibraryOpen(true) : undefined} />}
         </div>
 
         <div className="shelf-base h-6 rounded-b-sm" />
