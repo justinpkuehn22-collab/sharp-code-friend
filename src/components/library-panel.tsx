@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Check, Search, Shuffle, Star } from "lucide-react";
+import { BookOpen, Check, ExternalLink, Music, Search, Shuffle, Star } from "lucide-react";
 import { WorldPoemView } from "@/components/world-poem-view";
 import { worldPoems, worldRegions, worldShelfAuthor, worldShelfText, worldShelfTitle, type WorldRegion } from "@/data/world-poems";
 import { shelfIdForWorldPoem } from "@/lib/world-shelf";
@@ -10,13 +10,32 @@ import { libraryPoets, starterPicks } from "@/data/library-poets";
 import { fetchPoem, poemsByPoet, poemText, randomPoem, searchTitles, type LibraryPoem } from "@/services/poetry-library";
 import { favoriteId, usePoemStore } from "@/stores/poem-store";
 import { cn } from "@/lib/utils";
+import { greats, type Great } from "@/lib/greats";
+import { SaveGreatButton } from "@/components/save-great-button";
+
+// The bundled shelves: famous poems in English, lines from books, and songs
+const shelves = {
+  famous: greats.filter((g) => g.key.startsWith("famous-")).sort((a, b) => yearOf(a) - yearOf(b)),
+  books: greats.filter((g) => g.kind === "book").sort((a, b) => yearOf(a) - yearOf(b)),
+  songs: greats.filter((g) => g.kind === "song").sort((a, b) => yearOf(a) - yearOf(b)),
+};
+function yearOf(g: Great) {
+  return Number.parseInt(g.detail, 10) || 0;
+}
+type ShelfTab = keyof typeof shelves;
+const isShelfTab = (t: string): t is ShelfTab => t in shelves;
+const shelfBlurb: Record<ShelfTab, string> = {
+  famous: "famous poems in English, from Shakespeare to Langston Hughes.",
+  books: "lines from novels, plays and essays.",
+  songs: "songs, from spirituals and the blues to today.",
+};
 
 interface LibraryPanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-type Tab = "world" | "picks" | "poets" | "search";
+type Tab = "famous" | "world" | "books" | "songs" | "picks" | "poets" | "search";
 
 const tabClass = (active: boolean) =>
   cn("rounded-full px-3 py-1 text-xs transition", active ? "bg-amber-400 text-stone-900" : "text-amber-100/70 hover:text-amber-50");
@@ -27,7 +46,13 @@ const rowClass = (active: boolean) =>
 // Admin only: browse public-domain classics and favorite the ones that inspire you
 export const LibraryPanel = ({ open, onOpenChange }: LibraryPanelProps) => {
   const { poems, addFavorite, deletePoem } = usePoemStore();
-  const [tab, setTab] = useState<Tab>("world");
+  const [tab, setTab] = useState<Tab>("famous");
+  const [greatKey, setGreatKey] = useState<string | null>(null);
+  const [filter, setFilter] = useState("");
+  const shelfGreat = isShelfTab(tab) ? (shelves[tab].find((g) => g.key === greatKey) ?? null) : null;
+  const shelfList = isShelfTab(tab)
+    ? shelves[tab].filter((g) => !filter.trim() || `${g.title} ${g.poet} ${g.themes.join(" ")}`.toLowerCase().includes(filter.trim().toLowerCase()))
+    : [];
   const [poet, setPoet] = useState(libraryPoets[0].query);
   const [draft, setDraft] = useState("");
   const [query, setQuery] = useState("");
@@ -101,14 +126,17 @@ export const LibraryPanel = ({ open, onOpenChange }: LibraryPanelProps) => {
           <DialogTitle className="flex items-center gap-2 font-display text-2xl text-amber-100">
             <BookOpen size={20} className="text-amber-400" aria-hidden="true" /> The library
           </DialogTitle>
-          <DialogDescription className="sr-only">Browse classic poems and add favorites to your shelf</DialogDescription>
+          <DialogDescription className="sr-only">Browse famous poems, world poems, books and songs, and add favorites to your shelf</DialogDescription>
         </DialogHeader>
 
         <div className="grid min-h-0 grid-cols-1 border-t border-amber-200/10 md:grid-cols-[300px_minmax(0,1fr)]">
           {/* Browse */}
           <div className="flex max-h-[30vh] min-h-0 flex-col border-amber-200/10 md:max-h-[70vh] md:border-r">
             <div className="flex flex-wrap items-center gap-1 px-4 py-3">
+              <button type="button" className={tabClass(tab === "famous")} onClick={() => setTab("famous")}>Famous</button>
               <button type="button" className={tabClass(tab === "world")} onClick={() => setTab("world")}>World</button>
+              <button type="button" className={tabClass(tab === "books")} onClick={() => setTab("books")}>Books</button>
+              <button type="button" className={tabClass(tab === "songs")} onClick={() => setTab("songs")}>Songs</button>
               <button type="button" className={tabClass(tab === "picks")} onClick={() => setTab("picks")}>Picks</button>
               <button type="button" className={tabClass(tab === "poets")} onClick={() => setTab("poets")}>Poets</button>
               <button type="button" className={tabClass(tab === "search")} onClick={() => setTab("search")}>Search</button>
@@ -118,6 +146,32 @@ export const LibraryPanel = ({ open, onOpenChange }: LibraryPanelProps) => {
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
+              {isShelfTab(tab) && (
+                <>
+                  <div className="mb-2 flex items-center gap-2 rounded-full border border-amber-100/15 bg-black/30 px-3 py-1.5">
+                    <Search size={12} className="text-amber-100/40" aria-hidden="true" />
+                    <input
+                      value={filter}
+                      onChange={(e) => setFilter(e.target.value)}
+                      placeholder={tab === "songs" ? "A song, an artist or a theme" : tab === "books" ? "A book, an author or a theme" : "A title, a poet or a theme"}
+                      aria-label="Filter this shelf"
+                      className="w-full bg-transparent text-sm text-amber-50 outline-none placeholder:text-amber-100/35"
+                    />
+                  </div>
+                  <ul>
+                    {shelfList.map((g) => (
+                      <li key={g.key}>
+                        <button type="button" onClick={() => setGreatKey(g.key)} className={rowClass(greatKey === g.key)}>
+                          <span className="block">{g.title}</span>
+                          <span className="block text-[11px] text-amber-100/45">{g.poet} · {g.detail}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  {shelfList.length === 0 && <p className="px-2 text-xs text-amber-100/50">Nothing on this shelf matches.</p>}
+                </>
+              )}
+
               {tab === "world" && (
                 <>
                   <div className="mb-2 flex flex-wrap gap-1 px-1">
@@ -218,7 +272,45 @@ export const LibraryPanel = ({ open, onOpenChange }: LibraryPanelProps) => {
 
           {/* Read */}
           <div className="min-h-0 max-h-[55vh] overflow-y-auto px-6 py-6 md:max-h-[70vh]">
-            {tab === "world" ? (
+            {isShelfTab(tab) ? (
+              shelfGreat ? (
+                <article>
+                  <div className="mb-4 flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="font-display text-2xl font-bold text-[hsl(38,55%,70%)]">{shelfGreat.title}</h3>
+                      <p className="text-sm italic text-amber-100/60">
+                        {shelfGreat.poet} · {shelfGreat.detail}
+                      </p>
+                    </div>
+                    <SaveGreatButton great={shelfGreat} large />
+                  </div>
+                  {shelfGreat.links ? (
+                    <div className="flex flex-wrap gap-2">
+                      <a href={shelfGreat.links.listen} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 rounded-full border border-amber-300/40 px-3 py-1 text-xs text-amber-50 hover:bg-white/5">
+                        <Music size={12} aria-hidden="true" /> Listen
+                      </a>
+                      <a href={shelfGreat.links.lyrics} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 rounded-full border border-amber-300/40 px-3 py-1 text-xs text-amber-50 hover:bg-white/5">
+                        <ExternalLink size={12} aria-hidden="true" /> Read the lyrics
+                      </a>
+                    </div>
+                  ) : (
+                    <div className={cn("whitespace-pre-wrap font-body leading-[2] text-[hsl(34,20%,72%)]", tab === "famous" ? "text-base" : "text-lg italic")}>
+                      {tab === "famous" ? shelfGreat.save.content : `“${shelfGreat.lines}”`}
+                    </div>
+                  )}
+                  {shelfGreat.save.tags?.includes("excerpt") && <p className="mt-3 text-xs text-amber-100/45">A passage from the poem.</p>}
+                  <p className="mt-5 border-t border-amber-100/10 pt-4 text-sm leading-relaxed text-amber-100/65">{shelfGreat.note}</p>
+                  {shelfGreat.themes.length > 0 && <p className="mt-2 text-[11px] capitalize text-amber-100/40">{shelfGreat.themes.join(" · ")}</p>}
+                </article>
+              ) : (
+                <div className="pt-10 text-center">
+                  <p className="font-display text-lg italic text-amber-100/40">
+                    {shelves[tab].length} {shelfBlurb[tab]}
+                  </p>
+                  <p className="mt-1 text-sm text-amber-100/35">Pick one to read it here, and add the ones you love to your shelf.</p>
+                </div>
+              )
+            ) : tab === "world" ? (
               worldPoem ? (
                 <div>
                   <div className="mb-2 flex justify-end">

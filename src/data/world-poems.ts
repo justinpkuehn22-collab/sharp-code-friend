@@ -1233,6 +1233,297 @@ has slipped away: seize the day, and trust tomorrow as little as you can.`,
     note: "Where “carpe diem” comes from. Carpe literally means “pluck”, like fruit: pick the day while it's ripe.",
     source: "Wikisource (Latin)",
   },
+  {
+    id: "petrarch-alone-and-thoughtful",
+    title: "Alone and Thoughtful",
+    originalTitle: "Solo et pensoso i piú deserti campi (Canzoniere 35)",
+    poet: "Petrarch",
+    poetOriginal: "Francesco Petrarca",
+    dates: "1304–1374",
+    place: "Tuscany and Provence",
+    region: "Europe",
+    language: "Italian",
+    lang: "it",
+    original: `Solo et pensoso i piú deserti campi
+vo mesurando a passi tardi et lenti,
+et gli occhi porto per fuggire intenti
+ove vestigio human l'arena stampi.
+
+Altro schermo non trovo che mi scampi
+dal manifesto accorger de le genti,
+perché negli atti d'alegrezza spenti
+di fuor si legge com'io dentro avampi:
+
+sì ch'io mi credo omai che monti et piagge
+et fiumi et selve sappian di che tempre
+sia la mia vita, ch'è celata altrui.
+
+Ma pur sí aspre vie né sí selvagge
+cercar non so ch'Amor non venga sempre
+ragionando con meco, et io co'llui.`,
+    translation: `Alone and thoughtful, I pace out the emptiest fields
+with slow and dragging steps,
+and keep my eyes alert to flee
+wherever a human footprint marks the sand.
+
+I find no other shield to save me
+from people plainly noticing,
+because in my manner, with all its joy put out,
+they read from outside how I burn within:
+
+so that by now I think the mountains and the shores,
+the rivers and the woods, all know the temper
+of my life, which is hidden from everyone else.
+
+And yet I cannot find a road so rough or wild
+that Love does not come with me all the way,
+talking to me, and I to him.`,
+    translator: ours,
+    note: "Petrarch spent his life writing sonnets to Laura, a woman he glimpsed in a church in Avignon in 1327. This sonnet form spread across Europe and reached Shakespeare.",
+    source: "Wikisource (Italian)",
+  },
+  {
+    id: "hugo-tomorrow-at-dawn",
+    title: "Tomorrow, at Dawn",
+    originalTitle: "Demain, dès l'aube…",
+    poet: "Victor Hugo",
+    poetOriginal: "Victor Hugo",
+    dates: "1802–1885",
+    place: "Normandy, France",
+    region: "Europe",
+    language: "French",
+    lang: "fr",
+    original: `Demain, dès l'aube, à l'heure où blanchit la campagne,
+Je partirai. Vois-tu, je sais que tu m'attends.
+J'irai par la forêt, j'irai par la montagne.
+Je ne puis demeurer loin de toi plus longtemps.
+
+Je marcherai les yeux fixés sur mes pensées,
+Sans rien voir au dehors, sans entendre aucun bruit,
+Seul, inconnu, le dos courbé, les mains croisées,
+Triste, et le jour pour moi sera comme la nuit.
+
+Je ne regarderai ni l'or du soir qui tombe,
+Ni les voiles au loin descendant vers Harfleur,
+Et quand j'arriverai, je mettrai sur ta tombe
+Un bouquet de houx vert et de bruyère en fleur.`,
+    translation: `Tomorrow, at dawn, at the hour the countryside turns white,
+I will leave. You see, I know you're waiting for me.
+I'll go by the forest, I'll go by the mountain.
+I can't stay far from you any longer.
+
+I'll walk with my eyes fixed on my thoughts,
+seeing nothing outside, hearing no sound,
+alone, unknown, back bent, hands crossed,
+sad, and the day for me will be like night.
+
+I won't look at the gold of the evening falling,
+or the sails far off going down toward Harfleur,
+and when I arrive, I'll lay upon your grave
+a bouquet of green holly and heather in flower.`,
+    translator: ours,
+    note: "For his daughter Léopoldine, who drowned in the Seine at nineteen. It reads like a lover's journey until the last stanza tells you where he's going.",
+    source: "Wikisource (French)",
+  },
+  {
+    id: "baudelaire-albatross",
+    title: "The Albatross",
+    originalTitle: "L'Albatros",
+    poet: "Charles Baudelaire",
+    poetOriginal: "Charles Baudelaire",
+    dates: "1821–1867",
+    place: "Paris, France",
+    region: "Europe",
+    language: "French",
+    lang: "fr",
+    original: `Souvent, pour s'amuser, les hommes d'équipage
+Prennent des albatros, vastes oiseaux des mers,
+Qui suivent, indolents compagnons de voyage,
+Le navire glissant sur les gouffres amers.
+
+À peine les ont-ils déposés sur les planches,
+Que ces rois de l'azur, maladroits et honteux,
+Laissent piteusement leurs grandes ailes blanches
+Comme des avirons traîner à côté d'eux.
+
+Ce voyageur ailé, comme il est gauche et veule !
+Lui, naguère si beau, qu'il est comique et laid !
+L'un agace son bec avec un brûle-gueule,
+L'autre mime, en boitant, l'infirme qui volait !
+
+Le Poète est semblable au prince des nuées
+Qui hante la tempête et se rit de l'archer ;
+Exilé sur le sol au milieu des huées,
+Ses ailes de géant l'empêchent de marcher.`,
+    translation: `Often, for fun, the men of the crew
+catch albatrosses, huge birds of the seas,
+who follow, lazy companions on the voyage,
+the ship gliding over the bitter deep.
+
+No sooner have they set them on the deck
+than these kings of the blue, clumsy and ashamed,
+let their great white wings drag pitifully
+beside them, like oars.
+
+This winged traveller, how awkward and weak he is!
+He, once so beautiful, how comic and ugly!
+One sailor pokes at his beak with a pipe,
+another limps, mimicking the cripple who used to fly!
+
+The Poet is like the prince of the clouds,
+who haunts the storm and laughs at the archer;
+exiled on the ground among the jeers,
+his giant's wings keep him from walking.`,
+    translator: ours,
+    note: "From Les Fleurs du mal. The same wings that make the bird a king in the sky make it ridiculous on deck: Baudelaire's picture of the artist.",
+    source: "Wikisource (French)",
+  },
+  {
+    id: "heine-lorelei",
+    title: "The Lorelei",
+    originalTitle: "Die Lore-Ley",
+    poet: "Heinrich Heine",
+    poetOriginal: "Heinrich Heine",
+    dates: "1797–1856",
+    place: "The Rhine, Germany",
+    region: "Europe",
+    language: "German",
+    lang: "de",
+    original: `Ich weiß nicht, was soll es bedeuten,
+Daß ich so traurig bin;
+Ein Mährchen aus alten Zeiten,
+Das kommt mir nicht aus dem Sinn.
+
+Die Luft ist kühl und es dunkelt,
+Und ruhig fließt der Rhein;
+Der Gipfel des Berges funkelt
+Im Abendsonnenschein.
+
+Die schönste Jungfrau sitzet
+Dort oben wunderbar,
+Ihr gold'nes Geschmeide blitzet,
+Sie kämmt ihr gold'nes Haar.
+
+Sie kämmt es mit gold'nem Kamme,
+Und singt ein Lied dabei;
+Das hat eine wundersame,
+Gewaltige Melodei.
+
+Den Schiffer im kleinen Schiffe
+Ergreift es mit wildem Weh;
+Er schaut nicht die Felsenriffe,
+Er schaut nur hinauf in die Höh'.
+
+Ich glaube, die Wellen verschlingen
+Am Ende Schiffer und Kahn;
+Und das hat mit ihrem Singen
+Die Lore-Ley gethan.`,
+    translation: `I don't know what it can mean
+that I am so sad;
+a fairy tale from long ago
+won't leave my mind.
+
+The air is cool and it's getting dark,
+and the Rhine flows quietly;
+the peak of the mountain sparkles
+in the evening sun.
+
+The loveliest girl is sitting
+up there, wondrous,
+her golden jewelry flashing,
+combing her golden hair.
+
+She combs it with a golden comb
+and sings a song as she does;
+it has a strange,
+overpowering melody.
+
+The boatman in his little boat
+is seized with a wild ache;
+he doesn't see the reefs,
+he only looks up, up high.
+
+I think the waves swallow
+boatman and boat in the end;
+and that, with her singing,
+the Lorelei has done.`,
+    translator: ours,
+    note: "A siren on a rock above a dangerous bend of the Rhine. Set to music by Friedrich Silcher, it became a folk song Germans still sing.",
+    source: "Wikisource (German)",
+  },
+  {
+    id: "becquer-dark-swallows",
+    title: "The Dark Swallows Will Return",
+    originalTitle: "Rima LIII",
+    poet: "Gustavo Adolfo Bécquer",
+    poetOriginal: "Gustavo Adolfo Bécquer",
+    dates: "1836–1870",
+    place: "Seville and Madrid, Spain",
+    region: "Europe",
+    language: "Spanish",
+    lang: "es",
+    original: `Volverán las oscuras golondrinas
+en tu balcón sus nidos a colgar,
+y otra vez con el ala a sus cristales
+jugando llamarán.
+
+Pero aquellas que el vuelo refrenaban
+tu hermosura y mi dicha a contemplar,
+aquellas que aprendieron nuestros nombres...
+¡esas... no volverán!
+
+Volverán las tupidas madreselvas
+de tu jardín las tapias a escalar,
+y otra vez a la tarde aún más hermosas
+sus flores se abrirán.
+
+Pero aquellas cuajadas de rocío
+cuyas gotas mirábamos temblar
+y caer como lágrimas del día...
+¡esas... no volverán!
+
+Volverán del amor en tus oídos
+las palabras ardientes a sonar;
+tu corazón de su profundo sueño
+tal vez despertará.
+
+Pero mudo y absorto y de rodillas
+como se adora a Dios ante su altar,
+como yo te he querido... desengáñate,
+¡así... no te querrán!`,
+    translation: `The dark swallows will return
+to hang their nests on your balcony,
+and once more, playing, they will tap
+your windows with their wings.
+
+But the ones that slowed their flight
+to gaze at your beauty and my happiness,
+the ones that learned our names...
+those... will not return!
+
+The thick honeysuckle will return
+to climb the walls of your garden,
+and once more in the evening, lovelier still,
+its flowers will open.
+
+But the ones heavy with dew,
+whose drops we watched tremble
+and fall like the day's tears...
+those... will not return!
+
+Words of love will return
+to sound, burning, in your ears;
+your heart may wake
+from its deep sleep.
+
+But silent and absorbed and on their knees,
+the way God is worshipped at his altar,
+the way I have loved you... make no mistake,
+that's how... they won't love you!`,
+    translator: ours,
+    note: "The most famous of Bécquer's Rimas, published after he died at thirty-four. Everything comes back in spring except the one thing that mattered.",
+    source: "Wikisource (Spanish)",
+  },
 ];
 
 export const worldRegions: WorldRegion[] = ["East Asia", "South Asia", "Middle East", "Europe", "The Americas", "Ancient world"];

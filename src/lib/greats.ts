@@ -2,6 +2,7 @@
 import { masterExamples } from "@/data/master-examples";
 import { worldPoems } from "@/data/world-poems";
 import { bookLines } from "@/data/book-lines";
+import { famousPoems } from "@/data/famous-poems";
 import { songLines } from "@/data/song-lines";
 import { listenUrl, lyricsUrl, modernSongs } from "@/data/modern-songs";
 import { themeProfile } from "@/lib/poem-themes";
@@ -45,6 +46,17 @@ export const greats: Great[] = [
     save: { title: m.poem, author: m.poet, content: m.lines, tags: ["excerpt"] },
     masterId: m.id,
   })),
+  ...famousPoems.map<Omit<Great, "themes">>((f) => ({
+    key: `famous-${f.id}`,
+    kind: "poem",
+    title: f.title,
+    poet: f.poet,
+    shortName: lastName(f.poet),
+    detail: f.excerpt ? `${f.year} · from the poem` : String(f.year),
+    lines: firstLines(f.text, 8),
+    note: f.note,
+    save: { title: f.title, author: f.poet, content: f.text, tags: f.excerpt ? ["excerpt"] : undefined },
+  })),
   ...worldPoems.map<Omit<Great, "themes">>((w) => ({
     key: `world-${w.id}`,
     kind: "world",
@@ -63,7 +75,7 @@ export const greats: Great[] = [
     title: b.book,
     poet: b.author,
     shortName: lastName(b.author),
-    detail: `${b.year} · novel`,
+    detail: `${b.year} · ${b.form ?? "novel"}`,
     lines: b.line,
     note: b.note,
     save: { title: `From ${b.book.replace(/\s*\(.*\)/, "")}`, author: b.author, content: b.line, tags: ["book"] },
