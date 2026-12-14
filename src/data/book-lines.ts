@@ -1,0 +1,182 @@
+// Famous lines from novels and prose that suit the bookshelf. Only books in the
+// public domain in the US (published before 1929, or translations that old), so the
+// lines can live on the site. The notes are ours.
+export interface BookLine {
+  id: string;
+  book: string;
+  author: string;
+  year: number;
+  line: string;
+  note: string;
+}
+
+export const bookLines: BookLine[] = [
+  {
+    id: "gatsby-boats",
+    book: "The Great Gatsby",
+    author: "F. Scott Fitzgerald",
+    year: 1925,
+    line: "So we beat on, boats against the current, borne back ceaselessly into the past.",
+    note: "The last line of the novel. Fitzgerald turns a whole life of wanting into one image of rowing.",
+  },
+  {
+    id: "gatsby-fool",
+    book: "The Great Gatsby",
+    author: "F. Scott Fitzgerald",
+    year: 1925,
+    line: "I hope she'll be a fool—that's the best thing a girl can be in this world, a beautiful little fool.",
+    note: "Daisy, about her baby daughter. Bitterness disguised as a joke.",
+  },
+  {
+    id: "two-cities-opening",
+    book: "A Tale of Two Cities",
+    author: "Charles Dickens",
+    year: 1859,
+    line: "It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness...",
+    note: "Dickens opens on a run of opposites, the same trick poets use with parallel lines.",
+  },
+  {
+    id: "two-cities-ending",
+    book: "A Tale of Two Cities",
+    author: "Charles Dickens",
+    year: 1859,
+    line: "It is a far, far better thing that I do, than I have ever done; it is a far, far better rest that I go to than I have ever known.",
+    note: "Sydney Carton's last thought before the guillotine. Repetition does the weeping.",
+  },
+  {
+    id: "pride-truth",
+    book: "Pride and Prejudice",
+    author: "Jane Austen",
+    year: 1813,
+    line: "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.",
+    note: "A grand pronouncement that is really a joke about everyone who believes it.",
+  },
+  {
+    id: "moby-ishmael",
+    book: "Moby-Dick",
+    author: "Herman Melville",
+    year: 1851,
+    line: "Call me Ishmael.",
+    note: "Three words, and a voice is already in the room.",
+  },
+  {
+    id: "anna-families",
+    book: "Anna Karenina (Constance Garnett's translation)",
+    author: "Leo Tolstoy",
+    year: 1901,
+    line: "Happy families are all alike; every unhappy family is unhappy in its own way.",
+    note: "Tolstoy's opening, in the English most readers first met.",
+  },
+  {
+    id: "frankenstein-fearless",
+    book: "Frankenstein",
+    author: "Mary Shelley",
+    year: 1818,
+    line: "Beware; for I am fearless, and therefore powerful.",
+    note: "The creature speaking. Mary Shelley was 20 when the book came out.",
+  },
+  {
+    id: "jane-eyre-bird",
+    book: "Jane Eyre",
+    author: "Charlotte Brontë",
+    year: 1847,
+    line: "I am no bird; and no net ensnares me: I am a free human being with an independent will.",
+    note: "Jane to Rochester. A metaphor refused out loud.",
+  },
+  {
+    id: "wuthering-souls",
+    book: "Wuthering Heights",
+    author: "Emily Brontë",
+    year: 1847,
+    line: "Whatever our souls are made of, his and mine are the same.",
+    note: "Catherine about Heathcliff: love as being the same stuff, not two halves.",
+  },
+  {
+    id: "sun-pretty",
+    book: "The Sun Also Rises",
+    author: "Ernest Hemingway",
+    year: 1926,
+    line: "Isn't it pretty to think so?",
+    note: "The last line. Five words that close the door on a romance that never happened.",
+  },
+  {
+    id: "sun-moving",
+    book: "The Sun Also Rises",
+    author: "Ernest Hemingway",
+    year: 1926,
+    line: "You can't get away from yourself by moving from one place to another.",
+    note: "Jake to Cohn, who thinks South America will fix him.",
+  },
+  {
+    id: "dalloway-flowers",
+    book: "Mrs. Dalloway",
+    author: "Virginia Woolf",
+    year: 1925,
+    line: "Mrs. Dalloway said she would buy the flowers herself.",
+    note: "An errand as a first line. Woolf builds a whole day, and a whole inner life, from it.",
+  },
+  {
+    id: "heart-horror",
+    book: "Heart of Darkness",
+    author: "Joseph Conrad",
+    year: 1899,
+    line: "The horror! The horror!",
+    note: "Kurtz's last words. Conrad never says what the horror is, which is why it lasts.",
+  },
+  {
+    id: "dorian-temptation",
+    book: "The Picture of Dorian Gray",
+    author: "Oscar Wilde",
+    year: 1890,
+    line: "The only way to get rid of a temptation is to yield to it.",
+    note: "Lord Henry, charming and dangerous. Wilde's lines turn on one reversed expectation.",
+  },
+  {
+    id: "walden-desperation",
+    book: "Walden",
+    author: "Henry David Thoreau",
+    year: 1854,
+    line: "The mass of men lead lives of quiet desperation.",
+    note: "Thoreau, writing from his cabin by the pond.",
+  },
+  {
+    id: "huck-hell",
+    book: "Adventures of Huckleberry Finn",
+    author: "Mark Twain",
+    year: 1884,
+    line: "All right, then, I'll go to hell.",
+    note: "Huck tears up the letter that would send Jim back into slavery. The moral peak of the book, said plainly.",
+  },
+  {
+    id: "ulysses-yes",
+    book: "Ulysses",
+    author: "James Joyce",
+    year: 1922,
+    line: "yes I said yes I will Yes.",
+    note: "The last words of Molly Bloom's unpunctuated monologue.",
+  },
+  {
+    id: "peter-pan-adventure",
+    book: "Peter and Wendy",
+    author: "J. M. Barrie",
+    year: 1911,
+    line: "To die will be an awfully big adventure.",
+    note: "Peter, stranded on the rock as the water rises.",
+  },
+  {
+    id: "alice-mad",
+    book: "Alice's Adventures in Wonderland",
+    author: "Lewis Carroll",
+    year: 1865,
+    line: "We're all mad here.",
+    note: "The Cheshire Cat, explaining Wonderland in four words.",
+  },
+  {
+    id: "expectations-shape",
+    book: "Great Expectations",
+    author: "Charles Dickens",
+    year: 1861,
+    line: "I have been bent and broken, but—I hope—into a better shape.",
+    note: "Estella near the end. The dashes are her hesitation, on the page.",
+  },
+];

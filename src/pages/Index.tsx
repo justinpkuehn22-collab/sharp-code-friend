@@ -18,7 +18,7 @@ import { RoomMenu } from "@/components/room-menu";
 import { ShareInvite } from "@/components/share-invite";
 import { LibraryPanel } from "@/components/library-panel";
 import { useLoungeStore } from "@/stores/lounge-store";
-import { WritingPrompts } from "@/components/writing-prompts";
+import { FromTheGreats } from "@/components/from-the-greats";
 import type { WritingPrompt } from "@/data/writing-prompts";
 import { copyText, poemsToText, textToPoems } from "@/lib/poem-clipboard";
 import { chunk, emptyFilter, filterPoems, moodsInUse, tagCounts, type PoemFilter } from "@/lib/poem-search";
@@ -280,7 +280,7 @@ export const Index = () => {
 
           <div className="pb-6 pt-6" />
 
-          {isAdmin && <WritingPrompts poems={own} onWrite={writeNew} onOpenLibrary={canFavorite ? () => setLibraryOpen(true) : undefined} />}
+          <FromTheGreats isAdmin={isAdmin} onWrite={isAdmin ? writeNew : undefined} onOpenLibrary={isAdmin && canFavorite ? () => setLibraryOpen(true) : undefined} />
         </div>
 
         <div className="shelf-base h-6 rounded-b-sm" />
