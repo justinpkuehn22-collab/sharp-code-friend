@@ -21,7 +21,7 @@ interface RoomMenuProps {
   className: string;
   onShare: () => void;
   onLibrary?: () => void;
-  onStudy: () => void;
+  onStudy?: () => void;
   onInsights: () => void;
   onToggleGuestView: () => void;
   onCopyAll: () => void;
@@ -51,9 +51,11 @@ export const RoomMenu = ({ isOwner, viewAsGuest, className, onShare, onLibrary, 
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className={content}>
-        <DropdownMenuItem className={item} onSelect={onStudy}>
-          <GraduationCap size={14} aria-hidden="true" /> The study
-        </DropdownMenuItem>
+        {owner && onStudy && (
+          <DropdownMenuItem className={item} onSelect={onStudy}>
+            <GraduationCap size={14} aria-hidden="true" /> The study
+          </DropdownMenuItem>
+        )}
         {owner && (
           <>
             {onLibrary && (

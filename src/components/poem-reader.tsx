@@ -156,7 +156,7 @@ export const PoemReader = ({ poem: stored, isAdmin, startEditing, prompt, onFini
   const withDesk = isEditing && deskOpen;
   const isFavorite = poem.kind === "favorite";
   // A classic with a close reading in the study
-  const studyId = isFavorite ? studyIdForShelf(poem.id) : null;
+  const studyId = isAdmin && isFavorite ? studyIdForShelf(poem.id) : null;
   const openStudy = useStudyStore((s) => s.openPoem);
   const onTypeKey = (e: ReactKeyboardEvent<HTMLElement>) => {
     if (typewriterSounds && !e.repeat) playKeySound(keySoundFor(e.key, e.metaKey || e.ctrlKey || e.altKey));
@@ -521,7 +521,7 @@ export const PoemReader = ({ poem: stored, isAdmin, startEditing, prompt, onFini
                   body.done && showRhymes ? (
                     <>
                       <RhymedPoem text={poem.content} />
-                      <SchemeNotes text={poem.content} />
+                      {isAdmin && <SchemeNotes text={poem.content} />}
                     </>
                   ) : (
                     <div className="whitespace-pre-wrap font-body text-base leading-[2.2] tracking-[0.01em] text-[hsl(34,20%,65%)] sm:text-lg">

@@ -11,7 +11,7 @@ import { bookSizes } from "@/lib/book-size";
 import { PoemReader } from "@/components/poem-reader";
 import { BackBar } from "@/components/back-bar";
 import { Candle, Coupe, Dice, Shaker } from "@/components/bar-props";
-import { DecoCrown, NeonSign } from "@/components/deco-crown";
+import { NeonSign } from "@/components/neon-sign";
 import { DraftsDrawer } from "@/components/drafts-drawer";
 import { ShelfSearch } from "@/components/shelf-search";
 import { InsightsPanel } from "@/components/insights-panel";
@@ -22,7 +22,10 @@ import { ShareInvite } from "@/components/share-invite";
 import { LibraryPanel } from "@/components/library-panel";
 import { useLoungeStore } from "@/stores/lounge-store";
 import { FromTheGreats } from "@/components/from-the-greats";
-import { StudyDoor } from "@/components/study-door";
+import { BackRoom } from "@/components/back-room";
+import { RoomSwitcher, useRooms } from "@/components/room-switcher";
+import { StudyScene } from "@/components/study-scene";
+import { TableActivity, type Activity, type NewDraft } from "@/components/table-activity";
 import { StudyRoom } from "@/components/study-room";
 import { useStudyStore } from "@/stores/study-store";
 import type { WritingPrompt } from "@/data/writing-prompts";
@@ -92,7 +95,7 @@ const Shelf = ({ books, bookIndex, sizes, onOpen, row, full }: { books: Poem[]; 
 };
 
 export const Index = () => {
-  const { poems, createPoem, discardIfEmpty, dropRevisionIfSame, importPoems, publishPoem, startRevision } = usePoemStore();
+  const { poems, createPoem, updatePoem, discardIfEmpty, dropRevisionIfSame, importPoems, publishPoem, startRevision } = usePoemStore();
   const { token, role, signOut } = useSessionStore();
   const isOwner = role === "admin";
   // Lets the owner see the shelf exactly as guests with the reader's code do
@@ -119,7 +122,8 @@ export const Index = () => {
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [cheers, setCheers] = useState<number | null>(null);
   const withSound = useLoungeStore((s) => s.typewriterSounds);
-  const showStudy = useStudyStore((s) => s.show);
+  const setWritingForm = useStudyStore((s) => s.setWritingForm);
+  const [activity, setActivity] = useState<Activity | null>(null);
   const endCheers = useCallback(() => setCheers(null), []);
 
   // Everything guests can see; drafts stay in their drawer
@@ -180,6 +184,18 @@ export const Index = () => {
     toast.success(wasChange ? "Your changes are live." : "Published. It's on the shelf.");
   };
 
+  // The study and the room behind it are the owner's alone
+  const rooms = useRooms(isAdmin, openId !== null);
+  const saveDraft = ({ title, content, tags = [] }: NewDraft) => {
+    const id = createPoem();
+    updatePoem(id, { title, content, tags });
+    toast.success("Saved in your drafts drawer.");
+  };
+  const writeWith = (note: string, formId?: string) => {
+    if (formId) setWritingForm(formId);
+    writeNew({ id: "study-table", mood: "reflection", prompt: note });
+  };
+
   const random = () => {
     if (visible.length === 0) return;
     setOpenId(visible[Math.floor(Math.random() * visible.length)].id);
@@ -212,7 +228,8 @@ export const Index = () => {
   };
 
   return (
-    <div className="room-backdrop flex min-h-screen overflow-x-clip flex-col items-center px-3 pt-7 sm:px-4 sm:pt-10">
+    <>
+    <div {...rooms.shelfProps} className="room-backdrop room-pan flex min-h-screen overflow-x-clip flex-col items-center px-3 pt-7 sm:px-4 sm:pt-10">
       <NeonSign />
       <header className="mb-4 flex w-full max-w-3xl flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-2 font-display text-sm italic text-amber-100/70">
@@ -234,7 +251,7 @@ export const Index = () => {
             className={`${pill} border border-amber-100/20 bg-black/30 text-amber-100/85 hover:text-amber-50`}
             onShare={() => setShareOpen(true)}
             onLibrary={canFavorite ? () => setLibraryOpen(true) : undefined}
-            onStudy={() => showStudy("poems")}
+            onStudy={() => rooms.go("study")}
             onInsights={() => setInsightsOpen(true)}
             onToggleGuestView={() => {
               setOpenId(null);
@@ -247,11 +264,8 @@ export const Index = () => {
         </div>
       </header>
 
-      <div className="w-full max-w-3xl">
-        <DecoCrown />
-      </div>
-      <div className="shelf-cabinet relative w-full max-w-3xl !rounded-t-none">
-        <div className="shelf-crown flex h-11 items-center justify-center">
+      <div className="shelf-cabinet relative w-full max-w-3xl">
+        <div className="shelf-crown flex h-12 items-center justify-center rounded-t-[8px]">
           <span className="house-plaque rounded-[2px] px-6 py-1 font-deco text-base leading-tight text-stone-900 sm:text-lg">Poems by JK</span>
         </div>
 
@@ -313,9 +327,6 @@ export const Index = () => {
           )}
 
           <div className="pb-6 pt-6" />
-
-          <StudyDoor />
-          <FromTheGreats isAdmin={isAdmin} onWrite={isAdmin ? writeNew : undefined} onOpenLibrary={isAdmin && canFavorite ? () => setLibraryOpen(true) : undefined} />
         </div>
 
         <div className="shelf-base h-6 rounded-b-sm" />
@@ -334,6 +345,23 @@ export const Index = () => {
         </div>
         <div className="bar-top -mx-3 h-20 sm:-mx-4 sm:h-24" />
       </div>
+    </div>
+
+      {isAdmin && (
+        <>
+          <div {...rooms.studyProps} className="room-pan room-layer">
+            <StudyScene opening={rooms.opening} onSecret={rooms.openSecret} onActivity={setActivity} onWrite={() => writeNew()} />
+          </div>
+          <div {...rooms.backProps} className="room-pan room-layer room-behind">
+            <BackRoom>
+              <FromTheGreats isAdmin onWrite={writeNew} onOpenLibrary={canFavorite ? () => setLibraryOpen(true) : undefined} />
+            </BackRoom>
+          </div>
+          <RoomSwitcher room={rooms.room} found={rooms.found} go={rooms.go} />
+          <TableActivity activity={activity} onClose={() => setActivity(null)} onSaveDraft={saveDraft} onWrite={writeWith} />
+          <StudyRoom isAdmin canSave={canFavorite} onWrite={writeNew} />
+        </>
+      )}
 
       {openPoem && (
         <PoemReader
@@ -351,8 +379,6 @@ export const Index = () => {
         />
       )}
 
-      <StudyRoom isAdmin={isAdmin} canSave={canFavorite} onWrite={isAdmin ? writeNew : undefined} />
-
       <PhonographPlayer />
 
       {cheers !== null && <CheersCelebration key={cheers} trigger={cheers} withSound={withSound} onDone={endCheers} />}
@@ -360,6 +386,6 @@ export const Index = () => {
       {isAdmin && <InsightsPanel open={insightsOpen} onOpenChange={setInsightsOpen} poems={own} onOpenPoem={setOpenId} />}
       {isAdmin && token && <ShareInvite token={token} open={shareOpen} onOpenChange={setShareOpen} />}
       {isAdmin && <LibraryPanel open={libraryOpen} onOpenChange={setLibraryOpen} />}
-    </div>
+    </>
   );
 };

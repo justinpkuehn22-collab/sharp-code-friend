@@ -393,12 +393,11 @@
   .candle-pool {
     background: radial-gradient(circle, hsl(40 95% 62% / 0.42), hsl(38 90% 50% / 0.12) 45%, transparent 70%);
   }
-  .crown-moon {
-    opacity: 0;
+  .lamp-lit {
     transition: opacity 0.9s;
   }
-  .crown-sun,
-  .lamp-lit {
+  .neon-moon {
+    opacity: 0;
     transition: opacity 0.9s;
   }
   .lamp-lit {
@@ -483,11 +482,8 @@
 }
 
 /* Late night: lamps right down, the moon up, everything a shade quieter */
-:root[data-late-night] .crown-moon {
+:root[data-late-night] .neon-moon {
   opacity: 1;
-}
-:root[data-late-night] .crown-sun {
-  opacity: 0;
 }
 :root[data-late-night] .room-backdrop,
 :root[data-late-night] .speakeasy-wall {
@@ -495,4 +491,179 @@
 }
 :root[data-late-night] .shelf-cabinet {
   filter: brightness(0.82);
+}
+
+/* Walking between rooms */
+.room-pan {
+  transition: transform 0.85s cubic-bezier(0.65, 0, 0.2, 1), opacity 0.6s ease, visibility 0s linear 0s;
+}
+.room-pan[data-at="right"] {
+  transform: translate3d(100vw, 0, 0);
+}
+.room-pan[data-at="left"] {
+  transform: translate3d(-100vw, 0, 0);
+}
+.room-pan[data-at="left"],
+.room-pan[data-at="right"],
+.room-pan[data-at="far"],
+.room-pan[data-at="past"] {
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.85s cubic-bezier(0.65, 0, 0.2, 1), opacity 0.6s ease, visibility 0s linear 0.85s;
+}
+.room-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: hsl(20 20% 5%);
+}
+/* Through the bookcase: the study rushes past and the back room settles into place */
+.room-pan[data-at="past"] {
+  transform: scale(2.6);
+  transform-origin: 85% 45%;
+  opacity: 0;
+}
+.room-behind {
+  z-index: 19;
+}
+.room-pan[data-at="far"] {
+  transform: scale(0.82);
+  opacity: 0;
+}
+.study-front {
+  transition: transform 1.15s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.room-pan[data-at="right"] .study-front {
+  transform: translate3d(22vw, 0, 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-pan,
+  .study-front {
+    transition: none !important;
+  }
+}
+
+/* The study */
+.study-wall {
+  background-color: hsl(var(--wall-h) 40% 10%);
+  background-image:
+    radial-gradient(ellipse 34% 70% at 50% 92%, hsl(42 92% 55% / calc(0.14 + 0.2 * var(--lamp))), transparent),
+    radial-gradient(ellipse 60% 80% at 50% 20%, hsl(var(--lamp-h) 70% 50% / calc(0.1 * var(--lamp))), transparent),
+    linear-gradient(hsl(var(--wall-h) 40% 8% / 0.82), hsl(var(--wall-h) 40% 8% / 0.82)),
+    var(--fan);
+}
+.study-room::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 75% 75% at 50% 52%, transparent 55%, hsl(0 0% 0% / calc(0.72 - 0.2 * var(--lamp))));
+}
+.case {
+  box-shadow: 0 0 0 5px hsl(calc(var(--wood-h) + 3) 38% 17%), 0 0 0 6.5px hsl(42 52% 46% / 0.8), 0 18px 40px hsl(0 0% 0% / 0.7);
+  transition: filter 0.3s;
+}
+button.case:hover {
+  filter: brightness(1.25);
+}
+.slate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: radial-gradient(ellipse at 40% 40%, hsl(165 14% 22%), hsl(168 18% 13%));
+  box-shadow: 0 0 0 6px hsl(calc(var(--wood-h) + 5) 42% 25%), 0 0 0 7.5px hsl(42 55% 48% / 0.8), 0 14px 26px hsl(0 0% 0% / 0.6), inset 0 0 30px hsl(0 0% 0% / 0.45);
+  transition: filter 0.3s;
+}
+.slate:hover {
+  filter: brightness(1.2);
+}
+.passage {
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 60%, hsl(43 95% 66%), hsl(38 80% 32%) 45%, hsl(24 50% 8%) 82%);
+}
+.secret-book > span {
+  background: linear-gradient(90deg, hsl(38 58% 32%), hsl(46 78% 68%) 42%, hsl(38 56% 34%));
+  box-shadow: 2px 2px 5px hsl(0 0% 0% / 0.7);
+}
+.study-table {
+  border-radius: 50% 50% 0 0 / 16% 16% 0 0;
+  background-image:
+    radial-gradient(ellipse 50% 70% at 50% 35%, hsl(var(--lamp-h) 75% 60% / calc(0.3 * var(--lamp))), transparent),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='480' height='90'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.008 0.5' numOctaves='3' seed='6'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"),
+    linear-gradient(180deg, hsl(calc(var(--wood-h) + 6) 44% 27%), hsl(calc(var(--wood-h) + 3) 42% 16%));
+  box-shadow: inset 0 3px 0 hsl(42 60% 58% / 0.75), inset 0 9px 22px hsl(44 70% 60% / 0.12), 0 -18px 50px hsl(0 0% 0% / 0.6);
+}
+.room-thing {
+  pointer-events: auto;
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  bottom: calc(var(--y) * 1%);
+  --unit: min(1vh, 0.62vw);
+  font-size: calc(var(--h) * var(--unit) / 4.6);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.room-thing-art {
+  height: calc(var(--h) * var(--unit));
+}
+.room-tag {
+  margin-top: 0.35rem;
+  white-space: nowrap;
+  border-radius: 2px;
+  background: linear-gradient(135deg, hsl(45 70% 72%), hsl(40 54% 50%) 55%, hsl(44 62% 64%));
+  box-shadow: 0 0 0 1px hsl(36 50% 26%), 0 3px 7px hsl(0 0% 0% / 0.6);
+  padding: 0.14rem 0.55rem;
+  font: 600 0.82rem/1.35 "Playfair Display", serif;
+  color: hsl(20 30% 10%);
+}
+.room-tag-case {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  transform: translateX(-50%);
+}
+.room-thing:focus-visible,
+.case:focus-visible,
+.slate:focus-visible {
+  outline: 2px solid hsl(44 90% 70%);
+  outline-offset: 6px;
+}
+.menu-tent {
+  border-radius: 2px;
+  box-shadow: 0 8px 14px hsl(0 0% 0% / 0.6), inset 0 0 0 3px hsl(42 44% 86%), inset 0 0 0 4px hsl(158 45% 22% / 0.7);
+}
+@media (orientation: portrait) {
+  .room-thing {
+    left: calc(var(--px) * 1%);
+    bottom: calc(var(--py) * 1%);
+    --h: var(--ph);
+    --unit: min(1vw, 0.5vh);
+    font-size: calc(var(--ph) * var(--unit) / 4.6);
+  }
+  .room-thing-art {
+    height: calc(var(--ph) * var(--unit));
+  }
+  .room-tag {
+    font-size: 0.74rem;
+    padding: 0.1rem 0.4rem;
+  }
+  .room-tag-case {
+    left: 58%;
+    top: 34%;
+  }
+}
+
+/* The back room */
+.back-room-center {
+  background: linear-gradient(90deg, hsl(var(--wall-h) 42% 10%), hsl(var(--wall-h) 44% 15%) 50%, hsl(var(--wall-h) 42% 10%));
+  box-shadow: 0 0 60px 30px hsl(0 0% 0% / 0.6);
+}
+.back-room-dark {
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 30%, hsl(var(--lamp-h) 80% 50% / calc(0.22 * var(--lamp))), transparent),
+    radial-gradient(ellipse 80% 80% at 50% 45%, hsl(20 30% 4% / 0.35), hsl(20 30% 3% / 0.86));
 }
