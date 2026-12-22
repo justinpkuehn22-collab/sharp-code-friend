@@ -14,6 +14,9 @@ interface StudyStore {
   // Poems this visitor has read closely, remembered on this device
   studied: string[];
   bestStreak: number;
+  // Poets beaten at the chess board
+  beaten: string[];
+  recordWin: (poet: string) => void;
   setOpen: (open: boolean) => void;
   show: (tab: StudyTab) => void;
   openPoem: (id: string) => void;
@@ -36,6 +39,8 @@ export const useStudyStore = create<StudyStore>()(
       writingForm: null,
       studied: [],
       bestStreak: 0,
+      beaten: [],
+      recordWin: (poet) => set((s) => ({ beaten: s.beaten.includes(poet) ? s.beaten : [...s.beaten, poet] })),
       setOpen: (open) => set({ open }),
       show: (tab) => set({ open: true, tab, poemId: null, schemeId: null, flightId: null }),
       // Coming in from the shelf starts fresh; inside the study it remembers the lesson or flight
@@ -53,6 +58,6 @@ export const useStudyStore = create<StudyStore>()(
       toggleStudied: (id) => set((s) => ({ studied: s.studied.includes(id) ? s.studied.filter((x) => x !== id) : [...s.studied, id] })),
       recordStreak: (n) => set((s) => ({ bestStreak: Math.max(s.bestStreak, n) })),
     }),
-    { name: "poetry-shelf-study", partialize: ({ studied, bestStreak, writingForm }) => ({ studied, bestStreak, writingForm }) },
+    { name: "poetry-shelf-study", partialize: ({ studied, bestStreak, writingForm, beaten }) => ({ studied, bestStreak, writingForm, beaten }) },
   ),
 );

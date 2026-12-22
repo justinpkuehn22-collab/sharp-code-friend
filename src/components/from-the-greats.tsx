@@ -39,7 +39,7 @@ export const FromTheGreats = ({ isAdmin, onWrite, onOpenLibrary }: FromTheGreats
   const scroll = (dir: number) => strip.current?.scrollBy({ left: dir * strip.current.clientWidth * 0.85, behavior: "smooth" });
 
   return (
-    <section aria-labelledby="greats-heading" className="mx-4 mb-6 rounded-md border border-amber-300/30 bg-[hsl(var(--wall-h)_40%_7%/0.85)] p-4 shadow-[inset_0_0_40px_rgba(0,0,0,0.5)] sm:mx-8">
+    <section aria-labelledby="greats-heading" className="rounded-md border border-amber-300/30 bg-[hsl(var(--wall-h)_40%_7%/0.85)] p-4 shadow-[inset_0_0_40px_rgba(0,0,0,0.5),0_30px_60px_rgba(0,0,0,0.6)] sm:p-6">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 id="greats-heading" className="flex items-center gap-2 font-deco text-2xl text-amber-100">
@@ -80,7 +80,7 @@ export const FromTheGreats = ({ isAdmin, onWrite, onOpenLibrary }: FromTheGreats
       </div>
       {items.length === 0 && <p className="py-6 text-center text-sm text-amber-100/50">Nothing in that mix yet. Try another theme.</p>}
 
-      <div ref={strip} className="-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div ref={strip} data-no-swipe className="-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {items.map((g) => {
           const master = g.masterId ? masterExamples.find((m) => m.id === g.masterId) : undefined;
           return (
