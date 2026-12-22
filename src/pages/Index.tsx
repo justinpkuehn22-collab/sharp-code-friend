@@ -19,6 +19,9 @@ import { ShareInvite } from "@/components/share-invite";
 import { LibraryPanel } from "@/components/library-panel";
 import { useLoungeStore } from "@/stores/lounge-store";
 import { FromTheGreats } from "@/components/from-the-greats";
+import { StudyDoor } from "@/components/study-door";
+import { StudyRoom } from "@/components/study-room";
+import { useStudyStore } from "@/stores/study-store";
 import type { WritingPrompt } from "@/data/writing-prompts";
 import { copyText, poemsToText, textToPoems } from "@/lib/poem-clipboard";
 import { chunk, emptyFilter, filterPoems, moodsInUse, tagCounts, type PoemFilter } from "@/lib/poem-search";
@@ -97,6 +100,7 @@ export const Index = () => {
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [cheers, setCheers] = useState<number | null>(null);
   const withSound = useLoungeStore((s) => s.typewriterSounds);
+  const showStudy = useStudyStore((s) => s.show);
   const endCheers = useCallback(() => setCheers(null), []);
 
   const written = useMemo(() => poems.filter(isWritten), [poems]);
@@ -189,6 +193,7 @@ export const Index = () => {
             className={`${pill} border border-amber-100/20 bg-black/30 text-amber-100/85 hover:text-amber-50`}
             onShare={() => setShareOpen(true)}
             onLibrary={canFavorite ? () => setLibraryOpen(true) : undefined}
+            onStudy={() => showStudy("poems")}
             onInsights={() => setInsightsOpen(true)}
             onToggleGuestView={() => {
               setOpenId(null);
@@ -280,6 +285,7 @@ export const Index = () => {
 
           <div className="pb-6 pt-6" />
 
+          <StudyDoor />
           <FromTheGreats isAdmin={isAdmin} onWrite={isAdmin ? writeNew : undefined} onOpenLibrary={isAdmin && canFavorite ? () => setLibraryOpen(true) : undefined} />
         </div>
 
@@ -303,6 +309,8 @@ export const Index = () => {
           onNext={openIndex >= 0 && openIndex < readingOrder.length - 1 ? () => setOpenId(readingOrder[openIndex + 1].id) : undefined}
         />
       )}
+
+      <StudyRoom isAdmin={isAdmin} canSave={canFavorite} onWrite={isAdmin ? writeNew : undefined} />
 
       <PhonographPlayer />
 

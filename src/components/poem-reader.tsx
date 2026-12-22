@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type TouchEvent as ReactTouchEvent } from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeft, ChevronRight, ClipboardCheck, Copy, Highlighter, Keyboard, Lamp, LampDesk, MoreHorizontal, NotebookPen, Pencil, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, ClipboardCheck, Copy, GraduationCap, Highlighter, Keyboard, Lamp, LampDesk, MoreHorizontal, NotebookPen, Pencil, Trash2, X } from "lucide-react";
 import { RhymeTextarea } from "@/components/rhyme-textarea";
 import { RhymedPoem } from "@/components/rhymed-poem";
+import { SchemeNotes } from "@/components/scheme-notes";
+import { studyIdForShelf } from "@/lib/study";
+import { useStudyStore } from "@/stores/study-store";
 import { WorldPoemView } from "@/components/world-poem-view";
 import { worldPoemForShelfId } from "@/lib/world-shelf";
 import { CritiquePanel } from "@/components/critique-panel";
@@ -148,6 +151,9 @@ export const PoemReader = ({ poem: stored, isAdmin, startEditing, prompt, onFini
   };
   const withDesk = isEditing && deskOpen;
   const isFavorite = poem.kind === "favorite";
+  // A classic with a close reading in the study
+  const studyId = isFavorite ? studyIdForShelf(poem.id) : null;
+  const openStudy = useStudyStore((s) => s.openPoem);
   const onTypeKey = (e: ReactKeyboardEvent<HTMLElement>) => {
     if (typewriterSounds && !e.repeat) playKeySound(keySoundFor(e.key, e.metaKey || e.ctrlKey || e.altKey));
   };
@@ -303,13 +309,18 @@ export const PoemReader = ({ poem: stored, isAdmin, startEditing, prompt, onFini
               <NotebookPen size={13} aria-hidden="true" /> {deskOpen ? "Hide desk" : <><span className="sm:hidden">Desk</span><span className="hidden sm:inline">Writer's desk</span></>}
             </button>
           )}
+          {studyId && !isEditing && (
+            <button type="button" onClick={() => openStudy(studyId)} className={cn(pillButton, quiet)}>
+              <GraduationCap size={13} aria-hidden="true" /> Study
+            </button>
+          )}
           {isAdmin && hasContent && (
             <button type="button" onClick={() => setCritiqueOpen(true)} className={cn(pillButton, quiet)}>
               <ClipboardCheck size={13} aria-hidden="true" /> Critique
             </button>
           )}
           {isAdmin && !isEditing && !isFavorite && (
-            <button type="button" onClick={() => setIsEditing(true)} className={cn(pillButton, "bg-amber-600 text-amber-50")}>
+            <button type="button" onClick={() => setIsEditing(true)} className={cn(pillButton, "brass-plate text-stone-900")}>
               <Pencil size={13} aria-hidden="true" /> Edit
             </button>
           )}
@@ -475,7 +486,10 @@ export const PoemReader = ({ poem: stored, isAdmin, startEditing, prompt, onFini
                   </div>
                 ) : title.done && (
                   body.done && showRhymes ? (
-                    <RhymedPoem text={poem.content} />
+                    <>
+                      <RhymedPoem text={poem.content} />
+                      <SchemeNotes text={poem.content} />
+                    </>
                   ) : (
                     <div className="whitespace-pre-wrap font-body text-base leading-[2.2] tracking-[0.01em] text-[hsl(34,20%,65%)] sm:text-lg">
                       {body.done ? poem.content : body.displayed}

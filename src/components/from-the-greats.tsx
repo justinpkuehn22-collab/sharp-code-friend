@@ -1,10 +1,11 @@
 import { useMemo, useRef, useState } from "react";
-import { BookOpen, ChevronLeft, ChevronRight, ExternalLink, Library, Music, PenLine, Shuffle } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, ExternalLink, GraduationCap, Library, Music, PenLine, Shuffle } from "lucide-react";
 import type { WritingPrompt } from "@/data/writing-prompts";
 import { categories, rotation, themeCounts, type Category, type Great } from "@/lib/greats";
 import { SaveMasterButton } from "@/components/save-master-button";
 import { masterExamples } from "@/data/master-examples";
 import { SaveGreatButton as SaveButton } from "@/components/save-great-button";
+import { useStudyStore } from "@/stores/study-store";
 import { cn } from "@/lib/utils";
 
 interface FromTheGreatsProps {
@@ -28,6 +29,7 @@ const chip = (active: boolean) =>
 // Everyone: swipe through passages from great poems and novels. The owner can also
 // write from one or save it to the shelf.
 export const FromTheGreats = ({ isAdmin, onWrite, onOpenLibrary }: FromTheGreatsProps) => {
+  const openStudy = useStudyStore((s) => s.openPoem);
   const [seed, setSeed] = useState(today);
   const [category, setCategory] = useState<Category>("all");
   const [theme, setTheme] = useState<string | null>(null);
@@ -117,6 +119,11 @@ export const FromTheGreats = ({ isAdmin, onWrite, onOpenLibrary }: FromTheGreats
               </blockquote>
               )}
               {!g.links && <p className="mt-2 line-clamp-4 shrink-0 text-xs leading-relaxed text-amber-100/60">{g.note}</p>}
+              {g.key.startsWith("famous-") && (
+                <button type="button" onClick={() => openStudy(g.key.slice(7))} className="mt-2 flex shrink-0 items-center gap-1.5 self-start text-xs text-amber-300 underline-offset-4 hover:underline">
+                  <GraduationCap size={13} aria-hidden="true" /> Read it closely
+                </button>
+              )}
               {isAdmin && (
                 <div className="mt-3 flex shrink-0 flex-wrap items-center gap-2">
                   {onWrite && (

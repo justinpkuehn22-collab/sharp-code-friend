@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, ClipboardPaste, Copy, Eye, EyeOff, Keyboard, LogOut, Menu, Palette, Share2 } from "lucide-react";
+import { BarChart3, BookOpen, ClipboardPaste, Copy, Eye, EyeOff, GraduationCap, Keyboard, LogOut, Menu, Palette, Share2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -23,6 +23,7 @@ interface RoomMenuProps {
   className: string;
   onShare: () => void;
   onLibrary?: () => void;
+  onStudy: () => void;
   onInsights: () => void;
   onToggleGuestView: () => void;
   onCopyAll: () => void;
@@ -34,7 +35,7 @@ const content = "z-[70] w-56 border-amber-300/25 bg-stone-950/95 text-amber-100"
 const item = "gap-2 focus:bg-white/10 focus:text-amber-50";
 
 // Everything that isn't writing lives here, so the room stays uncluttered
-export const RoomMenu = ({ isOwner, viewAsGuest, className, onShare, onLibrary, onInsights, onToggleGuestView, onCopyAll, onPaste, onLeave }: RoomMenuProps) => {
+export const RoomMenu = ({ isOwner, viewAsGuest, className, onShare, onLibrary, onStudy, onInsights, onToggleGuestView, onCopyAll, onPaste, onLeave }: RoomMenuProps) => {
   const { setRoomTheme, typewriterSounds, setTypewriterSounds } = useLoungeStore();
   const saveRoomTheme = usePoemStore((s) => s.saveRoomTheme);
   const theme = useRoomTheme();
@@ -57,6 +58,9 @@ export const RoomMenu = ({ isOwner, viewAsGuest, className, onShare, onLibrary, 
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className={content}>
+        <DropdownMenuItem className={item} onSelect={onStudy}>
+          <GraduationCap size={14} aria-hidden="true" /> The study
+        </DropdownMenuItem>
         {owner && (
           <>
             {onLibrary && (

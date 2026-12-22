@@ -1727,4 +1727,157 @@ Ancient, dusky rivers.
 My soul has grown deep like the rivers.`,
     note: "Written at seventeen, on a train crossing the Mississippi. Four rivers, thousands of years of history, one voice.",
   },
+  {
+    id: "donne-death",
+    title: "Death, Be Not Proud",
+    poet: "John Donne",
+    year: 1633,
+    text: `Death, be not proud, though some have callèd thee
+Mighty and dreadful, for thou art not so;
+For those whom thou think'st thou dost overthrow
+Die not, poor death, nor yet canst thou kill me.
+From rest and sleep, which yet thy pictures be,
+Much pleasure, then from thee much more, must low
+And soonest our best men with thee do go,
+Rest of their bones and soul's delivery.
+Thou art slave to fate, chance, kings and desperate men
+And dost with poison, war and sickness dwell,
+And poppy or charms can make us sleep as well
+And better than thy stroke; why swell'st thou then?
+One short sleep past, we wake eternally,
+And death shall be no more; death, thou shalt die.`,
+    note: "Donne talks to Death like a bully who's all bluff. Printed two years after he died.",
+  },
+  {
+    id: "keats-belle-dame",
+    title: "La Belle Dame sans Merci",
+    poet: "John Keats",
+    year: 1819,
+    text: `O what can ail thee, knight-at-arms,
+Alone and palely loitering?
+The sedge has wither'd from the lake,
+And no birds sing.
+
+O what can ail thee, knight-at-arms,
+So haggard and so woe-begone?
+The squirrel's granary is full,
+And the harvest's done.
+
+I see a lily on thy brow
+With anguish moist and fever dew,
+And on thy cheeks a fading rose
+Fast withereth too.
+
+I met a lady in the meads,
+Full beautiful—a faery's child,
+Her hair was long, her foot was light,
+And her eyes were wild.
+
+I made a garland for her head,
+And bracelets too, and fragrant zone;
+She look'd at me as she did love,
+And made sweet moan.
+
+I set her on my pacing steed,
+And nothing else saw all day long,
+For sidelong would she bend, and sing
+A faery's song.
+
+She found me roots of relish sweet,
+And honey wild, and manna dew,
+And sure in language strange she said—
+"I love thee true."
+
+She took me to her elfin grot,
+And there she wept, and sigh'd full sore,
+And there I shut her wild wild eyes
+With kisses four.
+
+And there she lulled me asleep,
+And there I dream'd—Ah! woe betide!
+The latest dream I ever dream'd
+On the cold hill's side.
+
+I saw pale kings and princes too,
+Pale warriors, death-pale were they all;
+They cried—"La Belle Dame sans Merci
+Hath thee in thrall!"
+
+I saw their starved lips in the gloam,
+With horrid warning gaped wide,
+And I awoke and found me here,
+On the cold hill's side.
+
+And this is why I sojourn here,
+Alone and palely loitering,
+Though the sedge is wither'd from the lake,
+And no birds sing.`,
+    note: "\"The beautiful lady without mercy.\" A knight loved something not quite human, and it has drained him.",
+  },
+  {
+    id: "yeats-when-you-are-old",
+    title: "When You Are Old",
+    poet: "W. B. Yeats",
+    year: 1892,
+    text: `When you are old and grey and full of sleep,
+And nodding by the fire, take down this book,
+And slowly read, and dream of the soft look
+Your eyes had once, and of their shadows deep;
+
+How many loved your moments of glad grace,
+And loved your beauty with love false or true,
+But one man loved the pilgrim soul in you,
+And loved the sorrows of your changing face;
+
+And bending down beside the glowing bars,
+Murmur, a little sadly, how Love fled
+And paced upon the mountains overhead
+And hid his face amid a crowd of stars.`,
+    note: "For Maud Gonne, who turned down his proposals for years. Very loosely based on a French sonnet by Ronsard.",
+  },
+  {
+    id: "yeats-innisfree",
+    title: "The Lake Isle of Innisfree",
+    poet: "W. B. Yeats",
+    year: 1890,
+    text: `I will arise and go now, and go to Innisfree,
+And a small cabin build there, of clay and wattles made;
+Nine bean rows will I have there, a hive for the honey bee,
+And live alone in the bee-loud glade.
+
+And I shall have some peace there, for peace comes dropping slow,
+Dropping from the veils of the morning to where the cricket sings;
+There midnight's all a glimmer, and noon a purple glow,
+And evening full of the linnet's wings.
+
+I will arise and go now, for always, night and day,
+I hear lake-water lapping with low sounds by the shore;
+While I stand on the roadway, or on the pavements grey,
+I hear it in the deep heart's core.`,
+    note: "Yeats was homesick in London when a little fountain in a shop window reminded him of lake water.",
+  },
+  {
+    id: "mccrae-flanders-fields",
+    title: "In Flanders Fields",
+    poet: "John McCrae",
+    year: 1915,
+    text: `In Flanders fields the poppies blow
+Between the crosses, row on row,
+That mark our place; and in the sky
+The larks still bravely singing fly,
+Scarce heard amidst the guns below.
+
+We are the dead. Short days ago
+We lived, felt dawn, saw sunset glow,
+Loved and were loved, and now we lie
+In Flanders fields.
+
+Take up our quarrel with the foe,
+To you from failing hands we throw
+The Torch—be yours to hold it high;
+If ye break faith with us who die,
+We shall not sleep, though poppies grow
+In Flanders fields.`,
+    note: "An army doctor wrote it at Ypres after burying a friend. It's why people wear poppies for Remembrance Day.",
+  },
 ];

@@ -22,13 +22,12 @@ and freight cars shook the fence behind our backs.`;
 describe("critique coach", () => {
   it("points at specific lines with concrete options", () => {
     const notes = lineNotes(monster);
-    const soul = notes.find((n) => n.line.includes("soul"));
-    expect(soul?.kind).toBe("image");
-    expect(soul?.ideas.length).toBeGreaterThan(0);
+    const image = notes.find((n) => n.kind === "image");
+    expect(image?.ideas.length).toBeGreaterThan(0);
+    // "me" answers "reality", so the line left without a rhyme is the first one
     const orphan = notes.find((n) => n.kind === "rhyme");
-    expect(orphan?.line).toBe("Not me -");
-    // Its partner is the line before it in the same stanza
-    expect(orphan?.rhymeWith).toBe("receive");
+    expect(orphan?.line).toContain("soul");
+    expect(orphan?.rhymeWith).toBe("back");
   });
 
   it("offers a tightened line when filler words soften it", () => {

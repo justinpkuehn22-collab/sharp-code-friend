@@ -268,7 +268,7 @@ export const bookLines: BookLine[] = [
     year: 1886,
     form: "novella",
     line: "man is not truly one, but truly two.",
-    note: "Jekyll's confession. The whole idea of a split self, in six words.",
+    note: "Jekyll's confession. The whole idea of a split self, in one short clause.",
   },
   {
     id: "looking-glass-impossible",
@@ -312,7 +312,7 @@ export const bookLines: BookLine[] = [
     author: "F. Scott Fitzgerald",
     year: 1920,
     form: "novel",
-    line: "I know myself, but that is all.",
+    line: "‘I know myself,’ he cried, ‘but that is all.’",
     note: "The last line of Fitzgerald's first novel, written at twenty-three. It made him famous overnight.",
   },
   {
@@ -331,7 +331,7 @@ export const bookLines: BookLine[] = [
     year: 1927,
     form: "novel",
     line: "For nothing was simply one thing.",
-    note: "James, grown up, finally seeing the lighthouse up close. Woolf's whole method in five words.",
+    note: "James, grown up, finally seeing the lighthouse up close. Woolf's whole method in six words.",
   },
   {
     id: "room-of-ones-own",
