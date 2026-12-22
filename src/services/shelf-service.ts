@@ -1,4 +1,5 @@
 import type { Poem, Role } from "@/data/poems";
+import { openShelf, sealShelf } from "@/lib/drafts";
 
 // On Vercel the site has its own relay at /api/shelf; on Lovable it calls the backend directly
 const onVercel = typeof window !== "undefined" && (window.location.hostname.endsWith(".vercel.app") || import.meta.env.VITE_SHELF_RELAY === "1");
@@ -38,11 +39,12 @@ export const fetchShelf = async (token: string): Promise<{ role: Role; poems: Po
   const res = await fetch(baseUrl, { headers: { ...baseHeaders(), "x-shelf-session": token } });
   if (res.status === 401) throw new SignedOutError("Signed out");
   if (!res.ok) throw new Error("Could not load the shelf");
-  return (await res.json()) as { role: Role; poems: Poem[] };
+  const shelf = (await res.json()) as { role: Role; poems: Poem[] };
+  return { role: shelf.role, poems: openShelf(shelf.poems, shelf.role === "admin") };
 };
 
 export const saveShelf = async (token: string, poems: Poem[], options: { keepalive?: boolean } = {}): Promise<void> => {
-  const body = JSON.stringify({ poems });
+  const body = JSON.stringify({ poems: sealShelf(poems) });
   const res = await fetch(`${baseUrl}?action=save`, {
     method: "POST",
     // Browsers only allow small keepalive bodies, so use it just for the close-the-tab save

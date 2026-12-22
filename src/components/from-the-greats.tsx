@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { BookOpen, ChevronLeft, ChevronRight, ExternalLink, GraduationCap, Library, Music, PenLine, Shuffle } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, ExternalLink, GraduationCap, Music, PenLine, Shuffle } from "lucide-react";
 import type { WritingPrompt } from "@/data/writing-prompts";
 import { categories, rotation, themeCounts, type Category, type Great } from "@/lib/greats";
 import { SaveMasterButton } from "@/components/save-master-button";
@@ -39,11 +39,11 @@ export const FromTheGreats = ({ isAdmin, onWrite, onOpenLibrary }: FromTheGreats
   const scroll = (dir: number) => strip.current?.scrollBy({ left: dir * strip.current.clientWidth * 0.85, behavior: "smooth" });
 
   return (
-    <section aria-labelledby="greats-heading" className="mx-4 mb-6 rounded-md border border-amber-300/20 bg-black/35 p-4 sm:mx-8">
+    <section aria-labelledby="greats-heading" className="mx-4 mb-6 rounded-md border border-amber-300/30 bg-[hsl(var(--wall-h)_40%_7%/0.85)] p-4 shadow-[inset_0_0_40px_rgba(0,0,0,0.5)] sm:mx-8">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 id="greats-heading" className="flex items-center gap-2 font-display text-lg text-amber-100">
-            <Library size={16} className="text-amber-400" aria-hidden="true" /> From the greats
+          <h2 id="greats-heading" className="flex items-center gap-2 font-deco text-2xl text-amber-100">
+            From the greats
           </h2>
           <p className="text-[11px] text-amber-100/50">Lines from great poems, novels and songs. Swipe for more; a new set each day.</p>
         </div>

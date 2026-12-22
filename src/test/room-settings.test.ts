@@ -1,54 +1,30 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { effectiveTheme, settingsId, settingsRecord } from "@/lib/room-settings";
+import { describe, expect, it } from "vitest";
+import { effectiveTheme, settingsId } from "@/lib/room-settings";
+import { useLoungeStore } from "@/stores/lounge-store";
 import { usePoemStore } from "@/stores/poem-store";
 import type { Poem } from "@/data/poems";
 
-const poem: Poem = { id: "poem-1", title: "A", content: "words", tags: [], mood: null, createdAt: null, updatedAt: null, kind: "own", author: null } as unknown as Poem;
+const base = { guestPreview: false, ownerChoice: null, localChoice: null } as const;
 
 describe("room theme", () => {
-  it("opens in Gatsby green for guests unless they picked their own", () => {
-    expect(effectiveTheme({ role: "reader", guestPreview: false, savedTheme: "midnight", localChoice: null })).toBe("emerald");
-    expect(effectiveTheme({ role: "reader", guestPreview: false, savedTheme: null, localChoice: "rouge" })).toBe("rouge");
-    expect(effectiveTheme({ role: null, guestPreview: false, savedTheme: null, localChoice: null })).toBe("emerald");
+  it("opens in Gatsby green for everyone", () => {
+    for (const role of ["admin", "reader", null] as const) expect(effectiveTheme({ ...base, role })).toBe("emerald");
   });
-
-  it("uses the owner's saved theme everywhere, and shows the guest default in guest view", () => {
-    expect(effectiveTheme({ role: "admin", guestPreview: false, savedTheme: "midnight", localChoice: "rouge" })).toBe("midnight");
-    expect(effectiveTheme({ role: "admin", guestPreview: false, savedTheme: null, localChoice: null })).toBe("emerald");
-    expect(effectiveTheme({ role: "admin", guestPreview: true, savedTheme: "midnight", localChoice: null })).toBe("emerald");
+  it("lets the owner change it for the visit, and a guest on their device", () => {
+    expect(effectiveTheme({ ...base, role: "admin", ownerChoice: "rouge", localChoice: "midnight" })).toBe("rouge");
+    expect(effectiveTheme({ ...base, role: "reader", ownerChoice: "rouge", localChoice: "midnight" })).toBe("midnight");
+    expect(effectiveTheme({ ...base, role: "admin", guestPreview: true, ownerChoice: "rouge" })).toBe("emerald");
   });
-});
-
-describe("saved settings travel with the shelf", () => {
-  beforeEach(() => usePoemStore.setState({ poems: [], roomSettings: null, revision: 0 }));
-
-  it("keeps the settings record off the shelf and puts it back when saving", () => {
-    usePoemStore.getState().setPoems([poem, settingsRecord({ theme: "rouge" }, "2026-01-01T00:00:00Z")]);
-    const state = usePoemStore.getState();
-    expect(state.poems.map((p) => p.id)).toEqual(["poem-1"]);
-    expect(state.roomSettings?.theme).toBe("rouge");
-    expect(state.shelfPayload().map((p) => p.id)).toEqual(["poem-1", settingsId]);
+  it("doesn't remember the owner's change, but does remember late night", () => {
+    useLoungeStore.getState().setOwnerTheme("midnight");
+    useLoungeStore.getState().setLateNight(true);
+    const saved = JSON.parse(localStorage.getItem("poetry-shelf-lounge") ?? "{}").state;
+    expect(saved.ownerTheme).toBeUndefined();
+    expect(saved.lateNight).toBe(true);
   });
-
-  it("saving a theme marks the shelf as changed", () => {
-    usePoemStore.getState().setPoems([poem]);
-    usePoemStore.getState().saveRoomTheme("midnight");
-    expect(usePoemStore.getState().revision).toBe(1);
-    const record = usePoemStore.getState().shelfPayload().find((p) => p.id === settingsId);
-    expect(record?.kind).toBe("favorite");
-    expect(JSON.parse(record?.content ?? "{}").theme).toBe("midnight");
-  });
-
-  it("ignores a broken settings record", () => {
-    usePoemStore.getState().setPoems([{ ...settingsRecord({ theme: null }, "x"), content: "not json" }]);
-    expect(usePoemStore.getState().roomSettings?.theme).toBeNull();
-  });
-});
-
-describe("the backend accepts the settings record as it is today", () => {
-  it("passes validation", async () => {
-    const { validatePoems } = await import("../../supabase/functions/_shared/shelf-core");
-    const result = validatePoems([settingsRecord({ theme: "midnight" }, "2026-01-01T00:00:00.000Z")]);
-    expect("error" in result ? result.error : "ok").toBe("ok");
+  it("never shows the old settings record as a book", () => {
+    const old = { id: settingsId, title: "Room settings", content: "{}", tags: [], mood: null, createdAt: null, updatedAt: null, kind: "favorite", author: "x" } as Poem;
+    usePoemStore.getState().setPoems([old]);
+    expect(usePoemStore.getState().poems).toEqual([]);
   });
 });

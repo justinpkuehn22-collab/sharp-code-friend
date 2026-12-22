@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type TouchEvent as ReactTouchEvent } from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeft, ChevronRight, ClipboardCheck, Copy, GraduationCap, Highlighter, Keyboard, Lamp, LampDesk, MoreHorizontal, NotebookPen, Pencil, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, ClipboardCheck, Copy, GraduationCap, Highlighter, Keyboard, Lamp, LampDesk, MoreHorizontal, NotebookPen, Pencil, Send, Undo2, Trash2, X } from "lucide-react";
 import { RhymeTextarea } from "@/components/rhyme-textarea";
 import { RhymedPoem } from "@/components/rhymed-poem";
 import { SchemeNotes } from "@/components/scheme-notes";
@@ -35,6 +35,10 @@ interface PoemReaderProps {
   prompt?: string;
   // Called once when the admin finishes writing or editing a poem with words in it
   onFinishedWriting?: () => void;
+  // A live poem is edited as a private copy
+  onEditLive?: () => void;
+  // Puts a draft on the shelf
+  onPublish?: () => void;
   onClose: () => void;
   onPrevious?: () => void;
   onNext?: () => void;
@@ -99,8 +103,8 @@ export const bodyCadence = (text: string) => {
 };
 const titleSpeed = (text: string) => Math.max(35, Math.min(70, Math.round(1100 / Math.max(1, text.length))));
 
-export const PoemReader = ({ poem: stored, isAdmin, startEditing, prompt, onFinishedWriting, onClose, onPrevious, onNext }: PoemReaderProps) => {
-  const { updatePoem, deletePoem } = usePoemStore();
+export const PoemReader = ({ poem: stored, isAdmin, startEditing, prompt, onFinishedWriting, onEditLive, onPublish, onClose, onPrevious, onNext }: PoemReaderProps) => {
+  const { updatePoem, deletePoem, unpublishPoem } = usePoemStore();
   const [isEditing, setIsEditing] = useState(isAdmin && startEditing);
   const { typewriterSounds, setTypewriterSounds, showRhymes, setShowRhymes, rhymeColorsWhileWriting, setRhymeColorsWhileWriting } = useLoungeStore();
 
@@ -320,8 +324,20 @@ export const PoemReader = ({ poem: stored, isAdmin, startEditing, prompt, onFini
             </button>
           )}
           {isAdmin && !isEditing && !isFavorite && (
-            <button type="button" onClick={() => setIsEditing(true)} className={cn(pillButton, "brass-plate text-stone-900")}>
+            <button type="button" onClick={() => (poem.draft ? setIsEditing(true) : onEditLive?.())} className={cn(pillButton, poem.draft ? quiet : "brass-plate text-stone-900")}>
               <Pencil size={13} aria-hidden="true" /> Edit
+            </button>
+          )}
+          {isAdmin && poem.draft && hasContent && (
+            <button
+              type="button"
+              onClick={() => {
+                flush();
+                onPublish?.();
+              }}
+              className={cn(pillButton, "brass-plate text-stone-900")}
+            >
+              <Send size={13} aria-hidden="true" /> Publish
             </button>
           )}
           <DropdownMenu>
@@ -351,8 +367,20 @@ export const PoemReader = ({ poem: stored, isAdmin, startEditing, prompt, onFini
               {isAdmin && (
                 <>
                   <DropdownMenuSeparator className="bg-amber-100/10" />
+                  {!isFavorite && !poem.draft && (
+                    <DropdownMenuItem
+                      className={menuItem}
+                      onSelect={() => {
+                        unpublishPoem(poem.id);
+                        toast.success("Off the shelf and back in your drafts drawer.");
+                        onClose();
+                      }}
+                    >
+                      <Undo2 size={14} aria-hidden="true" /> Move to drafts
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem className={cn(menuItem, "text-red-300 focus:text-red-200")} onSelect={onDelete}>
-                    <Trash2 size={14} aria-hidden="true" /> {isFavorite ? "Remove from favorites" : "Delete poem"}
+                    <Trash2 size={14} aria-hidden="true" /> {isFavorite ? "Remove from favorites" : poem.revises ? "Throw away changes" : "Delete poem"}
                   </DropdownMenuItem>
                 </>
               )}
@@ -369,6 +397,11 @@ export const PoemReader = ({ poem: stored, isAdmin, startEditing, prompt, onFini
           {/* One scroll for the page on phones; side-by-side panes scroll on their own on wide screens */}
           <div className={cn("grid min-h-0 flex-1 overflow-y-auto overscroll-contain", withDesk && "lg:grid-cols-[minmax(0,1fr)_300px] lg:overflow-hidden")}>
           <div className={cn("px-6 py-8 sm:px-14 sm:py-14", withDesk && "lg:min-h-0 lg:overflow-y-auto")}>
+            {isAdmin && poem.draft && (
+              <p className="mb-6 rounded border border-amber-300/25 bg-amber-300/[0.06] px-3 py-2 text-sm text-amber-100/90">
+                {poem.revises ? "A private copy. Guests see the old version until you publish." : "A draft. Only you can see it until you publish."}
+              </p>
+            )}
             {isEditing ? (
               <>
                 {prompt && (

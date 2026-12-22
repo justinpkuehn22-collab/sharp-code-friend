@@ -15,6 +15,7 @@ export default {
     },
     extend: {
       fontFamily: {
+        deco: ["Limelight", "Playfair Display", "serif"],
         display: ['"Playfair Display"', "serif"],
         body: ['"Lora"', "serif"],
       },

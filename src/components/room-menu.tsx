@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, ClipboardPaste, Copy, Eye, EyeOff, GraduationCap, Keyboard, LogOut, Menu, Palette, Share2 } from "lucide-react";
+import { BarChart3, BookOpen, ClipboardPaste, Copy, Eye, EyeOff, GraduationCap, Keyboard, LogOut, Menu, MoonStar, Palette, Share2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -13,9 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { roomThemes, useLoungeStore, type RoomTheme } from "@/stores/lounge-store";
-import { usePoemStore } from "@/stores/poem-store";
 import { useRoomTheme } from "@/components/room-theme-picker";
-import { toast } from "sonner";
 
 interface RoomMenuProps {
   isOwner: boolean;
@@ -36,18 +34,13 @@ const item = "gap-2 focus:bg-white/10 focus:text-amber-50";
 
 // Everything that isn't writing lives here, so the room stays uncluttered
 export const RoomMenu = ({ isOwner, viewAsGuest, className, onShare, onLibrary, onStudy, onInsights, onToggleGuestView, onCopyAll, onPaste, onLeave }: RoomMenuProps) => {
-  const { setRoomTheme, typewriterSounds, setTypewriterSounds } = useLoungeStore();
-  const saveRoomTheme = usePoemStore((s) => s.saveRoomTheme);
+  const { setRoomTheme, setOwnerTheme, lateNight, setLateNight, typewriterSounds, setTypewriterSounds } = useLoungeStore();
   const theme = useRoomTheme();
   const owner = isOwner && !viewAsGuest;
-  // The owner's pick is saved to his shelf and follows him everywhere; a guest's stays on their device
+  // The owner's change is for this visit; a guest's stays on their device
   const pickTheme = (t: RoomTheme) => {
-    if (owner) {
-      saveRoomTheme(t);
-      toast.success(`Saved. Your room will open in ${roomThemes.find((x) => x.id === t)?.label ?? t} on every device.`);
-    } else if (!viewAsGuest) {
-      setRoomTheme(t);
-    }
+    if (owner) setOwnerTheme(t);
+    else if (!viewAsGuest) setRoomTheme(t);
   };
 
   return (
@@ -88,17 +81,18 @@ export const RoomMenu = ({ isOwner, viewAsGuest, className, onShare, onLibrary, 
             <Palette size={14} aria-hidden="true" /> Theme
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent className={content}>
-            {viewAsGuest && <p className="px-2 py-1 text-[11px] text-amber-100/50">Guests start in Gatsby green and can pick their own.</p>}
             <DropdownMenuRadioGroup value={theme} onValueChange={(v) => pickTheme(v as RoomTheme)}>
               {roomThemes.map((t) => (
                 <DropdownMenuRadioItem key={t.id} value={t.id} className={item}>
                   {t.label}
-                  {t.id === "emerald" && <span className="ml-auto text-[10px] text-amber-100/40">guests' default</span>}
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
+        <DropdownMenuCheckboxItem className={item} checked={lateNight} onCheckedChange={(v) => setLateNight(v === true)}>
+          <MoonStar size={14} aria-hidden="true" /> Late night
+        </DropdownMenuCheckboxItem>
         {owner && (
           <>
             <DropdownMenuCheckboxItem className={item} checked={typewriterSounds} onCheckedChange={(v) => setTypewriterSounds(v === true)}>

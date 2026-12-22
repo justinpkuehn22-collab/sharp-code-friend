@@ -17,14 +17,14 @@ const seededRandom = (seed: number) => {
   return x - Math.floor(x);
 };
 
-const bookmarkColors = ["bg-amber-500", "bg-red-800"];
+const bookmarkColors = ["bg-[linear-gradient(90deg,hsl(42_45%_38%),hsl(44_55%_56%))]", "bg-[linear-gradient(90deg,hsl(350_60%_20%),hsl(350_55%_32%))]"];
 // Leather bindings: oxblood, bottle green, navy, tobacco and black
 const leathers = [
-  "bg-[linear-gradient(90deg,hsl(355_45%_16%),hsl(355_48%_24%)_45%,hsl(355_45%_15%))]",
-  "bg-[linear-gradient(90deg,hsl(150_30%_11%),hsl(150_32%_18%)_45%,hsl(150_30%_10%))]",
-  "bg-[linear-gradient(90deg,hsl(220_35%_12%),hsl(220_36%_20%)_45%,hsl(220_35%_11%))]",
-  "bg-[linear-gradient(90deg,hsl(25_40%_14%),hsl(28_42%_22%)_45%,hsl(25_40%_13%))]",
-  "bg-[linear-gradient(90deg,hsl(20_8%_7%),hsl(20_8%_14%)_45%,hsl(20_8%_6%))]",
+  "bg-[linear-gradient(90deg,hsl(355_45%_16%),hsl(355_52%_28%)_45%,hsl(355_45%_15%))]",
+  "bg-[linear-gradient(90deg,hsl(150_30%_11%),hsl(154_44%_21%)_45%,hsl(150_30%_10%))]",
+  "bg-[linear-gradient(90deg,hsl(220_35%_12%),hsl(220_42%_25%)_45%,hsl(220_35%_11%))]",
+  "bg-[linear-gradient(90deg,hsl(25_40%_14%),hsl(30_46%_27%)_45%,hsl(25_40%_13%))]",
+  "bg-[linear-gradient(90deg,hsl(20_8%_7%),hsl(20_8%_18%)_45%,hsl(20_8%_6%))]",
 ];
 // Lacquered bindings for poems from around the world: deep teal, indigo and cinnabar
 const lacquers = [
@@ -76,15 +76,17 @@ const PoemBookSpine = ({ poem, index, size = 0.5, onOpen }: PoemBookProps) => {
         "hover:z-20 hover:-translate-y-6 hover:scale-[1.25] hover:shadow-[0_20px_40px_rgba(0,0,0,0.5)]",
         "focus-visible:z-20 focus-visible:-translate-y-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400",
         // A touch smaller on phones so five books still fit a shelf
-        "h-[calc(var(--book-h)*0.85)] w-[calc(var(--book-w)*0.85)] sm:h-[var(--book-h)] sm:w-[var(--book-w)]",
+        "h-[calc(var(--book-h)*0.92)] w-[calc(var(--book-w)*0.92)] sm:h-[var(--book-h)] sm:w-[var(--book-w)]",
         binding,
       )}
-      style={{ "--book-h": `${height}px`, "--book-w": `${width}px`, ...fit } as CSSProperties}
+      style={{ "--book-h": `${Math.round(height * 1.12)}px`, "--book-w": `${Math.round(width * 1.12)}px`, ...fit } as CSSProperties}
       aria-label={`Open poem: ${title}${isFavorite && poem.author ? ` by ${poem.author}` : ""}${poem.mood ? ` (${moodLabels[poem.mood]})` : ""}`}
     >
       {/* Leather grain */}
       <div className="wood-grain-v pointer-events-none absolute inset-0 rounded-b-md rounded-t-sm opacity-30 mix-blend-overlay" />
       <div className="absolute right-0 top-0 h-full w-px bg-[hsl(28,8%,8%)]" />
+      {/* Lamp light from above, catching the rounded spine */}
+      <div className="pointer-events-none absolute inset-0 rounded-b-md rounded-t-sm bg-[linear-gradient(90deg,transparent_12%,hsl(44_90%_80%/0.16)_38%,transparent_64%),linear-gradient(180deg,hsl(42_90%_75%/0.2),transparent_45%)] [opacity:var(--lamp)]" />
 
       <div className="absolute left-2 right-2 top-3 h-px bg-amber-400/60" />
       <div className="absolute left-3 right-3 top-[18px] h-px bg-amber-400/35" />
@@ -97,7 +99,7 @@ const PoemBookSpine = ({ poem, index, size = 0.5, onOpen }: PoemBookProps) => {
           verticalScript ? "[text-orientation:upright]" : "rotate-180",
           "font-display font-bold drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] [writing-mode:vertical-rl]",
           // Up to 11px, smaller when a long title would otherwise be cut off
-          "text-[min(9px,calc(var(--book-h)*0.85*0.78/(var(--title-len)*0.58)))] sm:text-[min(11px,calc(var(--book-h)*0.78/(var(--title-len)*0.58)))]",
+          "text-[min(9px,calc(var(--book-h)*0.92*0.78/(var(--title-len)*0.58)))] sm:text-[min(11px,calc(var(--book-h)*0.78/(var(--title-len)*0.58)))]",
           lightCloth ? "text-stone-900 drop-shadow-none" : "text-white/90",
           "transition-all duration-500 group-hover:tracking-wider group-hover:text-white group-hover:drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]",
         )}
@@ -110,7 +112,7 @@ const PoemBookSpine = ({ poem, index, size = 0.5, onOpen }: PoemBookProps) => {
           className={cn(
             "absolute bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap font-semibold uppercase leading-none tracking-[0.04em]",
             // The poet's name always fits across the spine
-            "text-[min(7px,calc((var(--book-w)*0.85-6px)/(var(--author-len)*0.72)))] sm:text-[min(8px,calc((var(--book-w)-6px)/(var(--author-len)*0.72)))]",
+            "text-[min(7px,calc((var(--book-w)*0.92-6px)/(var(--author-len)*0.72)))] sm:text-[min(8px,calc((var(--book-w)-6px)/(var(--author-len)*0.72)))]",
             lightCloth ? "text-stone-800/80" : "text-amber-100/75",
           )}
         >
