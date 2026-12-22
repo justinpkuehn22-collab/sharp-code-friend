@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 import { BookWall } from "@/components/room-art";
 
 // Behind the bookcase: a small library with the lamps low, where the greats are kept
-export const BackRoom = ({ children }: { children: ReactNode }) => (
+// In the 3D world the room is already there, so only the page is drawn
+export const BackRoom = ({ children, bare = false }: { children: ReactNode; bare?: boolean }) => (
   <div className="back-room absolute inset-0 overflow-y-auto overflow-x-hidden">
-    <div className="pointer-events-none fixed inset-0" aria-hidden="true">
+    {!bare && <div className="pointer-events-none fixed inset-0" aria-hidden="true">
       <div className="absolute inset-y-0 left-0 w-1/2 sm:w-1/3">
         <BookWall seed={5} shelves={7} columns={2} />
       </div>
@@ -13,9 +14,9 @@ export const BackRoom = ({ children }: { children: ReactNode }) => (
       </div>
       <div className="back-room-center absolute inset-y-0 left-1/2 hidden w-[40%] -translate-x-1/2 sm:block" />
       <div className="back-room-dark absolute inset-0" />
-    </div>
+    </div>}
     <div className="relative mx-auto flex min-h-full max-w-4xl flex-col justify-center px-3 pb-28 pt-16 sm:px-6">
-      <div className="mb-6 flex justify-center gap-24 sm:gap-72" aria-hidden="true">
+      {!bare && <div className="mb-6 flex justify-center gap-24 sm:gap-72" aria-hidden="true">
         {[0, 1].map((i) => (
           <svg key={i} viewBox="0 0 120 96" className="h-16 w-auto overflow-visible sm:h-20">
             <defs>
@@ -31,7 +32,7 @@ export const BackRoom = ({ children }: { children: ReactNode }) => (
             <path d="M60 36v46M36 90c0-8 48-8 48 0z" fill="hsl(43 58% 46%)" stroke="hsl(43 62% 52%)" strokeWidth="4" />
           </svg>
         ))}
-      </div>
+      </div>}
       {children}
     </div>
   </div>

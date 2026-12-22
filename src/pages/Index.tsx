@@ -25,6 +25,7 @@ import { FromTheGreats } from "@/components/from-the-greats";
 import { BackRoom } from "@/components/back-room";
 import { RoomSwitcher, useRooms } from "@/components/room-switcher";
 import { StudyScene } from "@/components/study-scene";
+import { can3D, World3D } from "@/components/world-3d";
 import { TableActivity, type Activity, type NewDraft } from "@/components/table-activity";
 import { StudyRoom } from "@/components/study-room";
 import { useStudyStore } from "@/stores/study-store";
@@ -185,7 +186,9 @@ export const Index = () => {
   };
 
   // The study and the room behind it are the owner's alone
-  const rooms = useRooms(isAdmin, openId !== null);
+  const [in3D, setIn3D] = useState(can3D);
+  const rooms = useRooms(isAdmin, openId !== null, in3D);
+  const studyOpen = useStudyStore((st) => st.open);
   const saveDraft = ({ title, content, tags = [] }: NewDraft) => {
     const id = createPoem();
     updatePoem(id, { title, content, tags });
@@ -349,15 +352,28 @@ export const Index = () => {
 
       {isAdmin && (
         <>
-          <div {...rooms.studyProps} className="room-pan room-layer">
-            <StudyScene opening={rooms.opening} onSecret={rooms.openSecret} onActivity={setActivity} onWrite={() => writeNew()} />
-          </div>
-          <div {...rooms.backProps} className="room-pan room-layer room-behind">
-            <BackRoom>
+          {in3D ? (
+            <World3D
+              room={rooms.room}
+              settled={rooms.settled}
+              onSettled={rooms.setSettled}
+              busy={openId !== null || activity !== null || studyOpen || libraryOpen}
+              onSecret={rooms.openSecret}
+              onActivity={setActivity}
+              onWrite={() => writeNew()}
+              onFail={() => setIn3D(false)}
+            />
+          ) : (
+            <div {...rooms.studyProps} className="room-pan room-layer">
+              <StudyScene opening={rooms.opening} onSecret={rooms.openSecret} onActivity={setActivity} onWrite={() => writeNew()} />
+            </div>
+          )}
+          <div {...rooms.backProps} className={`room-pan room-layer room-behind ${in3D ? "room-glass" : ""}`}>
+            <BackRoom bare={in3D}>
               <FromTheGreats isAdmin onWrite={writeNew} onOpenLibrary={canFavorite ? () => setLibraryOpen(true) : undefined} />
             </BackRoom>
           </div>
-          <RoomSwitcher room={rooms.room} found={rooms.found} go={rooms.go} />
+          {!rooms.travelling && <RoomSwitcher room={rooms.room} found={rooms.found} go={rooms.go} />}
           <TableActivity activity={activity} onClose={() => setActivity(null)} onSaveDraft={saveDraft} onWrite={writeWith} />
           <StudyRoom isAdmin canSave={canFavorite} onWrite={writeNew} />
         </>
