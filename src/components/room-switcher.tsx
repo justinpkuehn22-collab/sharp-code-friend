@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export type Room = "shelf" | "study" | "back";
-type Spot = "here" | "left" | "right" | "past" | "far";
+type Spot = "here" | "left" | "right" | "past" | "far" | "gone";
 
 const spots: Record<Room, Record<Room, Spot>> = {
   shelf: { shelf: "here", study: "right", back: "far" },
@@ -11,7 +11,8 @@ const spots: Record<Room, Record<Room, Spot>> = {
 };
 
 // Which room you're standing in. `busy` is true while a poem is open over the room.
-export const useRooms = (allowed: boolean, busy: boolean) => {
+// `inWorld` is true when the 3D world does the travelling, instead of the flat pan.
+export const useRooms = (allowed: boolean, busy: boolean, inWorld: boolean) => {
   const [chosen, setRoom] = useState<Room>("shelf");
   const [opening, setOpening] = useState(false);
   const [found, setFound] = useState(false);
@@ -23,14 +24,20 @@ export const useRooms = (allowed: boolean, busy: boolean) => {
     setOpening(false);
     setRoom(to);
   }, []);
+  // Where the camera has actually arrived; behind `room` while travelling
+  const [settled, setSettled] = useState<Room>("shelf");
   const openSecret = useCallback(() => {
-    setOpening(true);
     setFound(true);
+    if (inWorld) return go("back");
+    setOpening(true);
     timer.current = window.setTimeout(() => setRoom("back"), 1050);
-  }, []);
+  }, [inWorld, go]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   useEffect(() => {
-    if (!allowed) setRoom("shelf");
+    if (!allowed) {
+      setRoom("shelf");
+      setSettled("shelf");
+    }
   }, [allowed]);
   // Back in the study, the bookcase slides shut again
   useEffect(() => {
@@ -85,8 +92,17 @@ export const useRooms = (allowed: boolean, busy: boolean) => {
     };
   }, [allowed, busy, room, go]);
 
-  const props = (r: Room) => ({ "data-at": spots[room][r], "aria-hidden": room === r ? undefined : true });
-  return { room, found, opening, go, openSecret, shelfProps: props("shelf"), studyProps: props("study"), backProps: props("back") };
+  const here = allowed && inWorld ? settled : room;
+  const props = (r: Room) => {
+    // In the 3D world a room's page only shows once you've arrived
+    const at: Spot = inWorld && allowed ? (r === room && r === here ? "here" : "gone") : spots[room][r];
+    return { "data-at": at, "aria-hidden": at === "here" ? undefined : true };
+  };
+  return {
+    travelling: allowed && inWorld && settled !== room,
+    settled,
+    setSettled,
+    room, found, opening, go, openSecret, shelfProps: props("shelf"), studyProps: props("study"), backProps: props("back") };
 };
 
 const names: Record<Room, string> = { shelf: "The shelf", study: "The study", back: "The back room" };
