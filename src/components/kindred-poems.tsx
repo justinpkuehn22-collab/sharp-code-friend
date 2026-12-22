@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { toast } from "sonner";
-import { isOwn, type Poem } from "@/data/poems";
+import { isLive, isOwn, type Poem } from "@/data/poems";
 import { worldPoems, worldShelfAuthor, worldShelfText, worldShelfTitle } from "@/data/world-poems";
 import { masterExamples } from "@/data/master-examples";
 import { kindredPoems, type Kinship } from "@/lib/poem-themes";
@@ -106,7 +106,7 @@ export const KindredPoems = ({ poem }: { poem: Poem }) => {
 
   const { mine, theirs } = useMemo(() => {
     const themes = themesFor(poem);
-    const others = poems.filter((p) => p.id !== poem.id && p.content.trim());
+    const others = poems.filter((p) => p.id !== poem.id && p.id !== poem.revises && isLive(p));
     const mine = kindredPoems(
       poem.content,
       themes,

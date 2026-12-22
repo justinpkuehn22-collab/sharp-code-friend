@@ -14,6 +14,10 @@ interface LoungeStore {
   musicVolume: number;
   // A guest's own pick on this device; null means the house default
   roomTheme: RoomTheme | null;
+  // The owner's change for this visit; the room always opens in Gatsby green (not remembered)
+  ownerTheme: RoomTheme | null;
+  // Lamps down, candles up
+  lateNight: boolean;
   // The owner is looking at the room as a guest would (not remembered)
   guestPreview: boolean;
   showRhymes: boolean;
@@ -21,6 +25,8 @@ interface LoungeStore {
   rhymeColorsWhileWriting: boolean;
   setTypewriterSounds: (on: boolean) => void;
   setMusicVolume: (volume: number) => void;
+  setOwnerTheme: (theme: RoomTheme | null) => void;
+  setLateNight: (on: boolean) => void;
   setRoomTheme: (theme: RoomTheme | null) => void;
   setGuestPreview: (on: boolean) => void;
   setShowRhymes: (on: boolean) => void;
@@ -34,11 +40,15 @@ export const useLoungeStore = create<LoungeStore>()(
       typewriterSounds: true,
       musicVolume: 0.6,
       roomTheme: null,
+      ownerTheme: null,
+      lateNight: false,
       guestPreview: false,
       showRhymes: false,
       rhymeColorsWhileWriting: true,
       setTypewriterSounds: (typewriterSounds) => set({ typewriterSounds }),
       setMusicVolume: (musicVolume) => set({ musicVolume: Math.min(1, Math.max(0, musicVolume)) }),
+      setOwnerTheme: (ownerTheme) => set({ ownerTheme }),
+      setLateNight: (lateNight) => set({ lateNight }),
       setRoomTheme: (roomTheme) => set({ roomTheme }),
       setGuestPreview: (guestPreview) => set({ guestPreview }),
       setShowRhymes: (showRhymes) => set({ showRhymes }),
@@ -52,7 +62,7 @@ export const useLoungeStore = create<LoungeStore>()(
         const old = (state ?? {}) as Record<string, unknown>;
         return (version < 2 ? { ...old, roomTheme: null } : old) as unknown as LoungeStore;
       },
-      partialize: ({ guestPreview: _preview, ...rest }) => rest,
+      partialize: ({ guestPreview: _preview, ownerTheme: _owner, ...rest }) => rest,
     },
   ),
 );

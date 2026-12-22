@@ -3,13 +3,16 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchBackendFeatures } from "@/services/shelf-service";
 import { Check, CloudOff, Eye, Loader2, Plus, BookOpen } from "lucide-react";
 import { toast } from "sonner";
-import { usePoemStore } from "@/stores/poem-store";
+import { draftsOf, usePoemStore } from "@/stores/poem-store";
 import { useSessionStore } from "@/stores/session-store";
 import { useShelfAutosave, type SaveStatus } from "@/hooks/use-shelf";
 import { PoemBook } from "@/components/poem-book";
 import { bookSizes } from "@/lib/book-size";
 import { PoemReader } from "@/components/poem-reader";
-import { GrandfatherClock } from "@/components/grandfather-clock";
+import { BackBar } from "@/components/back-bar";
+import { Candle, Coupe, Dice, Shaker } from "@/components/bar-props";
+import { DecoCrown, NeonSign } from "@/components/deco-crown";
+import { DraftsDrawer } from "@/components/drafts-drawer";
 import { ShelfSearch } from "@/components/shelf-search";
 import { InsightsPanel } from "@/components/insights-panel";
 import { PhonographPlayer } from "@/components/phonograph-player";
@@ -25,7 +28,7 @@ import { useStudyStore } from "@/stores/study-store";
 import type { WritingPrompt } from "@/data/writing-prompts";
 import { copyText, poemsToText, textToPoems } from "@/lib/poem-clipboard";
 import { chunk, emptyFilter, filterPoems, moodsInUse, tagCounts, type PoemFilter } from "@/lib/poem-search";
-import { isOwn, isWritten, type Poem } from "@/data/poems";
+import { isLive, isOwn, isWritten, type Poem } from "@/data/poems";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 
@@ -54,26 +57,42 @@ const SaveIndicator = ({ status }: { status: SaveStatus }) => {
   return null;
 };
 
+// Something for each end of a shelf that isn't full
+const ends = [
+  [<Candle key="l" className="h-20 w-auto sm:h-24" />, <Coupe key="r" className="h-14 w-auto sm:h-[4.5rem]" />],
+  [<Dice key="l" className="h-8 w-auto sm:h-10" />, <Candle key="r" className="h-20 w-auto sm:h-24" />],
+  [<Coupe key="l" className="h-14 w-auto sm:h-[4.5rem]" />, <Shaker key="r" className="h-[4.5rem] w-auto sm:h-24" />],
+];
+
 // One shelf of books with its plank
-const Shelf = ({ books, bookIndex, sizes, onOpen }: { books: Poem[]; bookIndex: Map<string, number>; sizes: Map<string, number>; onOpen: (id: string) => void }) => (
-  <div className="relative">
-    <div className="flex items-end justify-center gap-2 px-6 pb-0 pt-8 sm:gap-3 sm:px-10">
-      {books.map((poem) => (
-        <div key={poem.id} className="animate-fade-in">
-          <PoemBook poem={poem} index={bookIndex.get(poem.id) ?? 0} size={sizes.get(poem.id)} onOpen={onOpen} />
+const Shelf = ({ books, bookIndex, sizes, onOpen, row, full }: { books: Poem[]; bookIndex: Map<string, number>; sizes: Map<string, number>; onOpen: (id: string) => void; row: number; full: boolean }) => {
+  const [left, right] = ends[row % ends.length];
+  // On a phone there's only room when the shelf is short of books
+  const room = full ? "hidden sm:flex" : "flex";
+  return (
+    <div className="lamp-wash relative">
+      <div className="flex items-end justify-between gap-2 px-3 pt-9 sm:px-6">
+        <span className={`${room} w-14 shrink-0 justify-center sm:w-20`} aria-hidden="true">{left}</span>
+        <div className="flex flex-1 items-end justify-center gap-1.5 sm:gap-2.5">
+          {books.map((poem) => (
+            <div key={poem.id} className="animate-fade-in">
+              <PoemBook poem={poem} index={bookIndex.get(poem.id) ?? 0} size={sizes.get(poem.id)} onOpen={onOpen} />
+            </div>
+          ))}
         </div>
-      ))}
+        <span className={`${room} w-14 shrink-0 justify-center sm:w-20`} aria-hidden="true">{right}</span>
+      </div>
+      <div className="shelf-plank relative h-4 overflow-hidden">
+        <div className="absolute inset-x-0 top-0 h-px bg-white/10" />
+      </div>
+      <div className="shelf-plank-front h-3" />
+      <div className="shelf-plank-shadow h-1" />
     </div>
-    <div className="shelf-plank relative h-4 overflow-hidden">
-      <div className="absolute inset-x-0 top-0 h-px bg-white/10" />
-    </div>
-    <div className="shelf-plank-front h-3" />
-    <div className="shelf-plank-shadow h-1" />
-  </div>
-);
+  );
+};
 
 export const Index = () => {
-  const { poems, createPoem, discardIfEmpty, importPoems } = usePoemStore();
+  const { poems, createPoem, discardIfEmpty, dropRevisionIfSame, importPoems, publishPoem, startRevision } = usePoemStore();
   const { token, role, signOut } = useSessionStore();
   const isOwner = role === "admin";
   // Lets the owner see the shelf exactly as guests with the reader's code do
@@ -103,7 +122,8 @@ export const Index = () => {
   const showStudy = useStudyStore((s) => s.show);
   const endCheers = useCallback(() => setCheers(null), []);
 
-  const written = useMemo(() => poems.filter(isWritten), [poems]);
+  // Everything guests can see; drafts stay in their drawer
+  const written = useMemo(() => poems.filter(isLive), [poems]);
   // JK's own poems, used for insights and writing prompts
   const own = useMemo(() => written.filter(isOwn), [written]);
   const visible = useMemo(() => filterPoems(written, filter), [written, filter]);
@@ -124,7 +144,10 @@ export const Index = () => {
   const openIndex = readingOrder.findIndex((p) => p.id === openId);
 
   const close = () => {
-    if (openId) discardIfEmpty(openId);
+    if (openId) {
+      discardIfEmpty(openId);
+      dropRevisionIfSame(openId);
+    }
     setOpenId(null);
     setFreshId(null);
     setFreshPrompt(null);
@@ -135,6 +158,26 @@ export const Index = () => {
     setFreshId(id);
     setFreshPrompt(prompt?.prompt ?? null);
     setOpenId(id);
+  };
+
+  // Editing a live poem works on a private copy; guests see the change once it's published
+  const editLive = (id: string) => {
+    const copy = startRevision(id);
+    if (!copy) return;
+    setFreshPrompt(null);
+    setFreshId(copy);
+    setOpenId(copy);
+  };
+
+  const publish = (id: string) => {
+    const wasChange = Boolean(poems.find((p) => p.id === id)?.revises);
+    const live = publishPoem(id);
+    if (!live) return;
+    setOpenId(null);
+    setFreshId(null);
+    setFreshPrompt(null);
+    setCheers(Date.now());
+    toast.success(wasChange ? "Your changes are live." : "Published. It's on the shelf.");
   };
 
   const random = () => {
@@ -151,11 +194,11 @@ export const Index = () => {
     }
     const added = importPoems(textToPoems(text));
     if (added === 0) toast.error("Nothing to paste. Copy some poems first.");
-    else toast.success(`Added ${added} ${added === 1 ? "poem" : "poems"} to your shelf.`);
+    else toast.success(`Added ${added} ${added === 1 ? "poem" : "poems"} to your drafts drawer.`);
   };
 
   const copyAll = () => {
-    copyText(poemsToText(own))
+    copyText(poemsToText([...own, ...draftsOf(poems).filter((p) => !p.revises && !p.sealed)]))
       .then(() => toast.success("All your poems are copied. Paste them anywhere to save or share."))
       .catch(() => toast.error("Couldn't copy your poems. Please try again."));
   };
@@ -169,10 +212,8 @@ export const Index = () => {
   };
 
   return (
-    <div className="room-backdrop flex min-h-screen flex-col items-center px-3 pb-24 pt-6 sm:px-4 sm:py-10">
-      <p className="neon-amber mb-5 animate-neon-flicker font-['Dancing_Script',cursive] text-3xl sm:text-4xl" aria-hidden="true">
-        The poetry room
-      </p>
+    <div className="room-backdrop flex min-h-screen overflow-x-clip flex-col items-center px-3 pt-7 sm:px-4 sm:pt-10">
+      <NeonSign />
       <header className="mb-4 flex w-full max-w-3xl flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-2 font-display text-sm italic text-amber-100/70">
           <span className="rounded-sm border border-amber-400/40 px-1.5 py-px font-body text-[10px] not-italic uppercase tracking-[0.2em] text-amber-300">
@@ -206,33 +247,20 @@ export const Index = () => {
         </div>
       </header>
 
-      <div className="shelf-cabinet relative w-full max-w-3xl">
-        {/* Wall sconces either side, like the entrance */}
-        <div className="pointer-events-none absolute -left-24 top-40 hidden h-28 w-28 animate-candle rounded-full bg-amber-500/25 blur-3xl lg:block" aria-hidden="true" />
-        <div className="pointer-events-none absolute -right-24 top-40 hidden h-28 w-28 animate-candle rounded-full bg-amber-500/25 blur-3xl lg:block" aria-hidden="true" />
-
-        <div className="shelf-crown flex h-10 items-center justify-center rounded-t-[8px]">
-          <span className="brass-plate rounded-sm px-4 py-0.5 font-display text-[11px] font-semibold uppercase tracking-[0.3em] text-stone-900">
-            Poems by JK
-          </span>
+      <div className="w-full max-w-3xl">
+        <DecoCrown />
+      </div>
+      <div className="shelf-cabinet relative w-full max-w-3xl !rounded-t-none">
+        <div className="shelf-crown flex h-11 items-center justify-center">
+          <span className="house-plaque rounded-[2px] px-6 py-1 font-deco text-base leading-tight text-stone-900 sm:text-lg">Poems by JK</span>
         </div>
 
         <div className="shelf-back mx-3 sm:mx-5">
-          <div className="flex animate-fade-in justify-center pb-4 pt-8">
-            {isAdmin ? (
-              <button
-                type="button"
-                onClick={() => writeNew()}
-                className="group relative flex flex-col items-center rounded-md transition hover:drop-shadow-[0_0_24px_rgba(251,191,36,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-                aria-label="Write a new poem"
-              >
-                <GrandfatherClock />
-              </button>
-            ) : (
-              <GrandfatherClock />
-            )}
-          </div>
+          <BackBar onWrite={isAdmin ? () => writeNew() : undefined} />
 
+          {isAdmin && <DraftsDrawer onOpen={setOpenId} onPublish={publish} />}
+
+          <div className="pt-4" />
           <ShelfSearch
             filter={filter}
             onChange={setFilter}
@@ -242,6 +270,7 @@ export const Index = () => {
             total={written.length}
             onRandom={random}
           />
+          <div className="pb-7" />
 
           {shelves.length === 0 && favoriteShelves.length === 0 && (
             <div className="px-6 pb-2 pt-10 text-center">
@@ -258,13 +287,13 @@ export const Index = () => {
           )}
 
           {shelves.map((books, shelfIdx) => (
-            <Shelf key={`own-${shelfIdx}`} books={books} bookIndex={bookIndex} sizes={sizes} onOpen={setOpenId} />
+            <Shelf key={`own-${shelfIdx}`} books={books} bookIndex={bookIndex} sizes={sizes} onOpen={setOpenId} row={shelfIdx} full={books.length === booksPerShelf} />
           ))}
 
           {favoriteShelves.length > 0 && (
             <>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-8">
-                <span className="brass-plate rounded-sm px-4 py-0.5 font-display text-[11px] font-semibold uppercase tracking-[0.3em] text-stone-900">
+                <span className="house-plaque rounded-[2px] px-5 py-1 font-deco text-base leading-tight text-stone-900">
                   JK's favorites
                 </span>
                 {isAdmin && canFavorite && (
@@ -278,7 +307,7 @@ export const Index = () => {
                 )}
               </div>
               {favoriteShelves.map((books, shelfIdx) => (
-                <Shelf key={`fav-${shelfIdx}`} books={books} bookIndex={bookIndex} sizes={sizes} onOpen={setOpenId} />
+                <Shelf key={`fav-${shelfIdx}`} books={books} bookIndex={bookIndex} sizes={sizes} onOpen={setOpenId} row={shelfIdx + shelves.length} full={books.length === booksPerShelf} />
               ))}
             </>
           )}
@@ -296,6 +325,16 @@ export const Index = () => {
         </div>
       </div>
 
+      {/* The bar at the foot of the room */}
+      <div className="mt-10 self-stretch" aria-hidden="true">
+        <div className="relative z-10 -mb-3 flex items-end justify-center gap-6 sm:gap-10">
+          <Dice className="h-9 w-auto" />
+          <Candle className="h-24 w-auto" />
+          <Coupe className="h-[4.5rem] w-auto" />
+        </div>
+        <div className="bar-top -mx-3 h-20 sm:-mx-4 sm:h-24" />
+      </div>
+
       {openPoem && (
         <PoemReader
           key={openPoem.id}
@@ -303,7 +342,9 @@ export const Index = () => {
           isAdmin={isAdmin}
           startEditing={openPoem.id === freshId}
           prompt={openPoem.id === freshId ? (freshPrompt ?? undefined) : undefined}
-          onFinishedWriting={() => setCheers(Date.now())}
+          onFinishedWriting={() => toast.success("Saved in your drafts drawer.")}
+          onEditLive={() => editLive(openPoem.id)}
+          onPublish={() => publish(openPoem.id)}
           onClose={close}
           onPrevious={openIndex > 0 ? () => setOpenId(readingOrder[openIndex - 1].id) : undefined}
           onNext={openIndex >= 0 && openIndex < readingOrder.length - 1 ? () => setOpenId(readingOrder[openIndex + 1].id) : undefined}

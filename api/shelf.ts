@@ -10,6 +10,17 @@ const backend = () => `${env.SHELF_BACKEND_URL ?? env.VITE_SUPABASE_URL ?? defau
 // Only the headers the backend needs; the browser's Origin is left out on purpose
 const forwarded = ["apikey", "authorization", "content-type", "x-shelf-session"];
 
+// Drafts are already encrypted; guests don't even get to see that they exist
+const withoutDrafts = (text: string): string => {
+  try {
+    const shelf = JSON.parse(text) as { role?: string; poems?: Array<{ id: string; content: string }> };
+    if (shelf.role === "admin" || !Array.isArray(shelf.poems)) return text;
+    return JSON.stringify({ ...shelf, poems: shelf.poems.filter((p) => !p.content.startsWith("draft1:") && !p.id.startsWith("drafts-key-")) });
+  } catch {
+    return text;
+  }
+};
+
 const relay = async (request: Request): Promise<Response> => {
   if (!backend().startsWith("https://")) return Response.json({ error: "not_configured" }, { status: 500 });
   const url = new URL(request.url);
@@ -23,7 +34,8 @@ const relay = async (request: Request): Promise<Response> => {
   const out = new Headers({ "content-type": upstream.headers.get("content-type") ?? "application/json", "cache-control": "no-store" });
   const retry = upstream.headers.get("retry-after");
   if (retry) out.set("retry-after", retry);
-  return new Response(await upstream.text(), { status: upstream.status, headers: out });
+  const text = await upstream.text();
+  return new Response(request.method === "GET" && !url.searchParams.has("action") ? withoutDrafts(text) : text, { status: upstream.status, headers: out });
 };
 
 export const GET = relay;

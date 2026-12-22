@@ -1,4 +1,3 @@
-import { GraduationCap } from "lucide-react";
 import { flights } from "@/data/reading-flights";
 import { rhymeSchemes } from "@/data/rhyme-schemes";
 import { famousPoems } from "@/data/famous-poems";
@@ -8,34 +7,41 @@ import { useStudyStore, type StudyTab } from "@/stores/study-store";
 const doors: Array<{ tab: StudyTab; name: string; line: string }> = [
   { tab: "poems", name: "Close readings", line: `${famousPoems.length} famous poems, explained` },
   { tab: "schemes", name: "Rhyme school", line: `${rhymeSchemes.length} forms and why they work` },
-  { tab: "flights", name: "Tasting flights", line: `${flights.length} sets of five, in order` },
+  { tab: "flights", name: "Tasting flights", line: `${flights.length} sets of five, poured in order` },
   { tab: "ear", name: "Train your ear", line: "Spot the scheme, keep a streak" },
 ];
 
-// On the shelf: tonight's poem, and the way into the study
+// The study, printed as the house menu: tonight's poem, then what else is on
 export const StudyDoor = () => {
   const { show, openPoem } = useStudyStore();
   const poem = poemOfTheDay(Math.floor(Date.now() / 86_400_000));
   return (
-    <section aria-labelledby="study-heading" className="mx-4 mb-6 rounded-md border border-amber-300/20 bg-black/35 p-4 sm:mx-8 sm:p-5">
-      <h2 id="study-heading" className="flex items-center gap-2 font-display text-lg text-amber-100">
-        <GraduationCap size={17} className="text-amber-400" aria-hidden="true" /> The study
-      </h2>
-      <button type="button" onClick={() => openPoem(poem.id)} className="mt-3 block w-full rounded-md border border-amber-300/25 bg-amber-300/[0.05] p-4 text-left transition hover:bg-amber-300/10">
-        <span className="block text-xs text-amber-300/90">Tonight's pour</span>
-        <span className="mt-1 block font-display text-lg leading-snug text-amber-50">{poem.title}</span>
-        <span className="block text-xs italic text-amber-100/55">{poem.poet}</span>
-        <span className="mt-2 block whitespace-pre-line font-body text-sm italic leading-relaxed text-amber-50/80">
-          {poem.text.split("\n").filter((l) => l.trim()).slice(0, 2).join("\n")}
-        </span>
-      </button>
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {doors.map((d) => (
-          <button key={d.tab} type="button" onClick={() => show(d.tab)} className="flex flex-col items-start rounded-md border border-amber-100/10 bg-white/[0.03] px-3 py-2.5 text-left transition hover:border-amber-300/40">
-            <span className="block text-sm font-semibold text-amber-50">{d.name}</span>
-            <span className="mt-0.5 block text-[11px] leading-snug text-amber-100/55">{d.line}</span>
-          </button>
-        ))}
+    <section aria-labelledby="study-heading" className="mx-auto mb-8 max-w-[34rem] px-4 sm:px-0">
+      <div className="paper menu-card relative px-6 pb-7 pt-8 text-stone-900 sm:px-10">
+        <h2 id="study-heading" className="text-center font-deco text-3xl text-[hsl(158_55%_14%)] sm:text-4xl">
+          The Study
+        </h2>
+        <div className="menu-rule mx-auto my-4" aria-hidden="true" />
+        <button type="button" onClick={() => openPoem(poem.id)} className="group block w-full rounded px-2 py-2 text-center transition hover:bg-stone-900/5">
+          <span className="block font-body text-sm italic text-[hsl(350_55%_28%)]">Tonight's pour</span>
+          <span className="mt-1 block font-display text-xl font-semibold leading-snug">{poem.title}</span>
+          <span className="block font-body text-sm text-stone-700">{poem.poet}</span>
+          <span className="mt-2 block whitespace-pre-line font-body text-base italic leading-relaxed text-stone-800">
+            {poem.text.split("\n").filter((l) => l.trim()).slice(0, 2).join("\n")}
+          </span>
+        </button>
+        <div className="menu-rule mx-auto mb-2 mt-4" aria-hidden="true" />
+        <ul>
+          {doors.map((d) => (
+            <li key={d.tab}>
+              <button type="button" onClick={() => show(d.tab)} className="flex w-full flex-col rounded px-2 py-2 text-left transition hover:bg-stone-900/5 sm:flex-row sm:items-baseline sm:gap-2">
+                <span className="shrink-0 font-display text-lg font-semibold">{d.name}</span>
+                <span className="hidden flex-1 border-b border-dotted border-stone-500 sm:block" aria-hidden="true" />
+                <span className="shrink-0 font-body text-sm text-stone-700">{d.line}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
