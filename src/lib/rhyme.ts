@@ -61,7 +61,7 @@ export interface LineRhyme {
 
 const strength = (k: RhymeKind | null) => (k ? rhymeKindOrder.length - rhymeKindOrder.indexOf(k) : 0);
 
-const pairKind = (a: string, b: string): RhymeKind | null => {
+export const pairKind = (a: string, b: string): RhymeKind | null => {
   const ea = lineEnding(a);
   const eb = lineEnding(b);
   const bySound = ea && eb ? classifyRhyme(ea, eb) : null;

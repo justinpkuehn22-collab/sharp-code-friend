@@ -12,6 +12,7 @@ import { favoriteId, usePoemStore } from "@/stores/poem-store";
 import { cn } from "@/lib/utils";
 import { greats, type Great } from "@/lib/greats";
 import { SaveGreatButton } from "@/components/save-great-button";
+import { useStudyStore } from "@/stores/study-store";
 
 // The bundled shelves: famous poems in English, lines from books, and songs
 const shelves = {
@@ -46,6 +47,7 @@ const rowClass = (active: boolean) =>
 // Admin only: browse public-domain classics and favorite the ones that inspire you
 export const LibraryPanel = ({ open, onOpenChange }: LibraryPanelProps) => {
   const { poems, addFavorite, deletePoem } = usePoemStore();
+  const openStudy = useStudyStore((s) => s.openPoem);
   const [tab, setTab] = useState<Tab>("famous");
   const [greatKey, setGreatKey] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
@@ -300,6 +302,11 @@ export const LibraryPanel = ({ open, onOpenChange }: LibraryPanelProps) => {
                   )}
                   {shelfGreat.save.tags?.includes("excerpt") && <p className="mt-3 text-xs text-amber-100/45">A passage from the poem.</p>}
                   <p className="mt-5 border-t border-amber-100/10 pt-4 text-sm leading-relaxed text-amber-100/65">{shelfGreat.note}</p>
+                  {tab === "famous" && (
+                    <button type="button" onClick={() => { onOpenChange(false); openStudy(shelfGreat.key.slice(7)); }} className="mt-3 text-sm text-amber-300 underline-offset-4 hover:underline">
+                      Read it closely in the study
+                    </button>
+                  )}
                   {shelfGreat.themes.length > 0 && <p className="mt-2 text-[11px] capitalize text-amber-100/40">{shelfGreat.themes.join(" · ")}</p>}
                 </article>
               ) : (

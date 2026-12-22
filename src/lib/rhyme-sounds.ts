@@ -31,6 +31,8 @@ export interface Ending {
   stressedAfter: string; // consonants right after it
   tail: Syllable[]; // unstressed syllables after it (possibly from a small word like "it")
   coda: string; // final consonant sound of the line
+  plural: boolean; // ends on a plural or possessive "s", which may be ignored
+  open: boolean; // the last syllable is a bare "ee" ("me", "memory")
 }
 
 // Small words that lean on the word before them at a line end ("hold it", "show 'em")
@@ -53,12 +55,21 @@ const exceptions: Record<string, string> = {
   down: "OW", town: "OW", crown: "OW", gown: "OW", frown: "OW", drown: "OW", brown: "OW", clown: "OW",
   where: "AIR", there: "AIR", their: "AIR", wear: "AIR", bear: "AIR", swear: "AIR", pear: "AIR",
   your: "OR", yours: "OR", four: "OR", pour: "OR", door: "OR", floor: "OR", poor: "OR", war: "OR", warm: "OR",
+  bough: "OW", aloud: "OW", proud: "OW", unbowd: "OW", unbowed: "OW", bowed: "OW", allowed: "OW", nowhere: "OH",
+  gone: "AW", on: "AW", upon: "AW", dawn: "AW", great: "AY", break: "AY", steak: "AY",
+  toll: "OH", scroll: "OH", roll: "OH", stroll: "OH", control: "OH", woe: "OH", foe: "OH",
+  replied: "AI", denied: "AI", tried: "AI", cried: "AI", died: "AI", lied: "AI", tied: "AI", dried: "AI", fried: "AI", spied: "AI", relied: "AI", applied: "AI", implied: "AI", supplied: "AI",
+  replies: "AI", denies: "AI", dies: "AI", flies: "AI", spies: "AI", dries: "AI", relies: "AI", ties: "AI", pies: "AI", supplies: "AI",
+  reply: "AI", deny: "AI", apply: "AI", supply: "AI", imply: "AI", rely: "AI", defy: "AI",
+  overhead: "EH", ahead: "EH", instead: "EH", everywhere: "AIR", anywhere: "AIR",
   what: "UH", was: "UH", want: "AA", water: "AW", father: "AA",
 };
 
 // Two-syllable words stressed on the end ("a-LONE", "be-LIEVE", "to-NIGHT")
 const unstressedPrefix = /^(a|be|de|re|un|in|en|em|ex|pre|for|to|ad|al|con|dis|mis|sur|ob|per|up|with)(?=[a-z]{2,})/;
 const finalStress = new Set([
+  "divine", "serene", "complete", "surmise", "surprise", "machine", "parade", "brigade", "supreme", "extreme", "sincere", "severe", "desire", "polite", "escape", "erase", "guitar", "hotel", "goodnight", "reply", "deny", "apply", "supply", "imply", "suffice", "possessed", "possessd", "command", "control", "compare", "correct", "collapse", "obscene",
+  "understand", "misunderstand", "underneath", "overcome", "overhead", "overthrow", "disappear", "afternoon", "anymore", "nevermore", "evermore", "unaware", "unafraid", "entertain", "defy", "rely",
   "goodbye", "goodbyes", "tonight", "today", "hello", "okay", "inside", "outside", "myself", "yourself", "himself", "herself",
   "upon", "until", "unless", "within", "without", "despite", "cannot", "alright", "alone", "above", "again", "away", "awake",
 ]);
@@ -69,8 +80,8 @@ const antepenultSuffix = /(ity|ety|ible|able|ence|ance|ent|ant|ous|ful|less|ness
 
 const stressIndexFor = (word: string, count: number): number => {
   if (count <= 1) return 0;
+  if (finalStress.has(word)) return count - 1;
   if (count === 2) {
-    if (finalStress.has(word)) return 1;
     if (firstStress.has(word)) return 0;
     return unstressedPrefix.test(word) ? 1 : 0;
   }
@@ -132,9 +143,25 @@ const consonantSound = (letters: string): string =>
     .replace(/(.)\1+/g, "$1");
 
 // Splits a word into syllables: each a vowel sound plus the consonants after it
+// Words whose spelling hides their sound completely
+const respelled: Record<string, string> = { eyes: "ies", hour: "ower", hours: "owers", our: "ower", ours: "owers", choir: "kwire", choirs: "kwires", oer: "ore" };
+// "-ed" that keeps its own syllable
+const spokenEd = new Set(["hundred", "kindred", "hatred", "sacred", "naked", "wicked", "beloved", "crooked", "ragged", "rugged", "learned", "blessed"]);
+
 export const syllables = (rawWord: string): Syllable[] => {
   let word = rawWord.toLowerCase().replace(/[^a-z]/g, "");
   if (!word) return [];
+  word = respelled[word] ?? word;
+  // A silent "-ed" is just a "d" or "t" on the end: "unfurled", "passed", "hoped"
+  if (/[^aeioudt]ed$/.test(word) && word.length > 4 && !spokenEd.has(word)) {
+    let stem = word.slice(0, -1);
+    if (/[^aeiouy]{2}e$/.test(stem) && !/[cg]e$/.test(stem) && !/[bdfgkpstz]le$/.test(stem)) stem = stem.slice(0, -1);
+    if (/[aeo]ye$/.test(stem)) stem = stem.slice(0, -1);
+    const parts = syllables(stem);
+    const last = parts[parts.length - 1];
+    if (last) last.after += /(ss|sh|ch|k|p|f|x|c)e?$/.test(stem) ? "t" : "d";
+    return parts;
+  }
   // A leading "y" before a vowel is a consonant ("you", "yours", "yearn")
   const spelled = word.replace(/^y(?=[aeiou])/, "j");
   word = spelled;
@@ -143,7 +170,7 @@ export const syllables = (rawWord: string): Syllable[] => {
   let body = word;
   if (silentE) body = word.replace(/ces?$/, (m) => (m.endsWith("s") ? "ss" : "s")).replace(/ges?$/, (m) => (m.endsWith("s") ? "js" : "j")).replace(/es?$/, (m) => (m === "es" ? "s" : ""));
   // Vowel pairs that are really two syllables ("vi-o-lence", "cre-ate")
-  const parts = body.match(/[^aeiouy]+|igh|eigh|ye(?=s?$)|ia|io|eo|iu|ua|uo|[aeiouy]{1,2}/g) ?? [];
+  const parts = body.match(/[^aeiouy]+|igh|eigh|ye(?=s?$)|[ae]w(?![aeiouy])|ow(?!a)|ia|io|eo|iu|ua|uo|[aeiouy]{1,2}/g) ?? [];
   // Re-split pairs that are two syllables
   const tokens: string[] = [];
   for (const p of parts) {
@@ -179,12 +206,14 @@ const words = (line: string): string[] =>
   line
     .toLowerCase()
     .replace(/[’]/g, "'")
-    .split(/\s+/)
+    .split(/[\s—–-]+/)
     .map((w) => w.replace(/[^a-z']/g, "").replace(/'s$/, "s").replace(/'/g, ""))
     .filter(Boolean);
 
-// Plural or possessive "s" doesn't break a rhyme ("score" / "yours")
-const dropS = (c: string) => (c.length > 1 || c === "s" ? c.replace(/s$/, "") : c);
+// Plural or possessive "s" doesn't break a rhyme ("score" / "yours"), but the "s" in
+// "race" or "kiss" is part of the word
+const isPlural = (w: string) => /[^s]s$/.test(w) && !/(us|is|as|os|ss)$/.test(w);
+const dropS = (c: string) => c.replace(/s$/, "");
 
 // The sound of a line's ending, from its last stressed vowel onwards
 export const lineEnding = (line: string): Ending | null => {
@@ -204,28 +233,40 @@ export const lineEnding = (line: string): Ending | null => {
   if (known) syl[s] = { ...syl[s], vowel: known };
   const tail = [...syl.slice(s + 1), ...tailWords.flatMap(syllables)];
   const all = [syl[s], ...tail];
+  const final = all[all.length - 1];
   return {
     stressed: syl[s].vowel,
-    stressedAfter: tail.length === 0 ? dropS(syl[s].after) : syl[s].after,
-    tail: tail.map((t, i) => (i === tail.length - 1 ? { ...t, after: dropS(t.after) } : t)),
-    coda: dropS(all[all.length - 1].after),
+    stressedAfter: syl[s].after,
+    tail,
+    coda: final.after,
+    plural: isPlural(ws[ws.length - 1]),
+    open: final.after === "" && final.vowel === "EE",
   };
 };
 
 // Unstressed vowels blur together in speech
-const tailKey = (tail: Syllable[]) => tail.map((t) => `@${t.after}`).join("");
+const soundKey = (e: Ending, drop: boolean) => {
+  const parts = [e.stressedAfter, ...e.tail.map((t) => t.after)];
+  if (drop) parts[parts.length - 1] = dropS(parts[parts.length - 1]);
+  return parts.join("@");
+};
+const variants = (e: Ending, of: (drop: boolean) => string) => (e.plural ? [of(false), of(true)] : [of(false)]);
+const sameWithPlurals = (a: string[], b: string[]) => a.some((x) => b.includes(x));
+const codas = (e: Ending) => variants(e, (drop) => (drop ? dropS(e.coda) : e.coda));
 
 export const classifyRhyme = (a: Ending, b: Ending): RhymeKind | null => {
   const sameVowel = a.stressed === b.stressed;
   const sameLength = a.tail.length === b.tail.length;
-  if (sameVowel && sameLength && a.stressedAfter + tailKey(a.tail) === b.stressedAfter + tailKey(b.tail)) return "perfect";
+  if (sameVowel && sameLength && sameWithPlurals(variants(a, (d) => soundKey(a, d)), variants(b, (d) => soundKey(b, d)))) return "perfect";
   if (sameVowel && sameLength && a.tail.length >= 1) return "multi";
   // Both run past the stressed syllable and land on the same sound ("silence" / "violence")
-  if (sameVowel && a.tail.length >= 1 && b.tail.length >= 1 && a.coda === b.coda) return "multi";
+  if (sameVowel && a.tail.length >= 1 && b.tail.length >= 1 && sameWithPlurals(codas(a), codas(b))) return "multi";
   if (sameVowel && sameLength) return "slant";
   // Same vowel, one ending a syllable longer ("night" / "frighten")
   if (sameVowel && Math.abs(a.tail.length - b.tail.length) === 1 && a.stressedAfter === b.stressedAfter && a.stressedAfter !== "") return "slant";
+  // A long word's last "-y" leaning up to meet a full "ee" ("me" / "immortality")
+  if (a.open && b.open && Math.min(a.tail.length, b.tail.length) === 0 && Math.max(a.tail.length, b.tail.length) >= 2) return "slant";
   // Different vowels, same closing consonants ("heart" / "hurt", "mind" / "sound")
-  if (!sameVowel && sameLength && a.coda.length >= 2 && a.coda === b.coda) return "consonance";
+  if (!sameVowel && sameLength && sameWithPlurals(codas(a).filter((c) => c.length >= 2), codas(b).filter((c) => c.length >= 2))) return "consonance";
   return null;
 };

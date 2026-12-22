@@ -7,9 +7,9 @@ export const rhymeTextColors = [
   "text-emerald-300",
   "text-sky-300",
   "text-amber-300",
-  "text-violet-300",
+  "text-indigo-300",
   "text-teal-300",
-  "text-orange-300",
+  "text-red-300",
   "text-lime-300",
 ];
 export const rhymeBadgeColors = [
@@ -17,9 +17,9 @@ export const rhymeBadgeColors = [
   "bg-emerald-400/20 text-emerald-200",
   "bg-sky-400/20 text-sky-200",
   "bg-amber-400/20 text-amber-200",
-  "bg-violet-400/20 text-violet-200",
+  "bg-indigo-400/20 text-indigo-200",
   "bg-teal-400/20 text-teal-200",
-  "bg-orange-400/20 text-orange-200",
+  "bg-red-400/20 text-red-200",
   "bg-lime-400/20 text-lime-200",
 ];
 // Soft highlights behind rhyming endings while writing, one per rhyme sound
@@ -28,9 +28,9 @@ export const rhymeMarkColors = [
   "bg-emerald-400/25 decoration-emerald-300",
   "bg-sky-400/25 decoration-sky-300",
   "bg-amber-400/25 decoration-amber-300",
-  "bg-violet-400/25 decoration-violet-300",
+  "bg-indigo-400/25 decoration-indigo-300",
   "bg-teal-400/25 decoration-teal-300",
-  "bg-orange-400/25 decoration-orange-300",
+  "bg-red-400/25 decoration-red-300",
   "bg-lime-400/25 decoration-lime-300",
 ];
 export const colorIndexForLetter = (letter: string): number => (letter.charCodeAt(0) - 65) % rhymeTextColors.length;

@@ -11,6 +11,7 @@ import { lineSyllables } from "@/lib/syllables";
 import { words } from "@/lib/poem-insights";
 import { formatNumber } from "@/lib/poem-insights";
 import { colorIndexForLetter, rhymeBadgeColors, rhymeBadgeStyle } from "@/lib/rhyme-colors";
+import { FormCoach } from "@/components/form-coach";
 import { cn } from "@/lib/utils";
 
 interface WritersDeskProps {
@@ -74,6 +75,8 @@ export const WritersDesk = ({ content: live, onInsertWord }: WritersDeskProps) =
           ))}
         </dl>
       </section>
+
+      <FormCoach content={content} />
 
       <section>
         <h3 className="mb-2 text-[11px] uppercase tracking-[0.2em] text-amber-400/80">Rhyme scheme</h3>
