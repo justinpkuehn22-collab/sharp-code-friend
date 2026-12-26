@@ -11,6 +11,8 @@ class Phonograph {
   private listeners = new Set<Listener>();
   track = 0;
   playing = false;
+  // Whether the record list is showing
+  open = false;
 
   get side(): RecordSide {
     return records[this.track];
@@ -82,6 +84,21 @@ class Phonograph {
   toggle(): void {
     if (this.playing) this.stop();
     else this.start();
+  }
+  // Tapping any record player: puts a record on and shows the list; tapping again takes it off
+  tap(): void {
+    if (this.playing && this.open) {
+      this.open = false;
+      this.stop();
+      return;
+    }
+    this.open = true;
+    if (this.playing) this.notify();
+    else this.start();
+  }
+  close(): void {
+    this.open = false;
+    this.notify();
   }
   choose(index: number): void {
     this.track = ((index % records.length) + records.length) % records.length;

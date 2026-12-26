@@ -1,8 +1,10 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Candle, Dice } from "@/components/bar-props";
-import { Microphone } from "@/components/period-pieces";
+import { Gramophone, Microphone } from "@/components/period-pieces";
 import { BookWall, ChessBoard, Fireplace, Metronome } from "@/components/room-art";
 import type { Activity } from "@/components/table-activity";
+import { phonograph } from "@/lib/audio/phonograph";
+import { usePhonograph } from "@/hooks/use-phonograph";
 import { useStudyStore } from "@/stores/study-store";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +35,7 @@ const art = "h-full w-auto";
 // The study: a reading room behind the bar. Everything in it does something.
 export const StudyScene = ({ opening, onSecret, onActivity }: StudySceneProps) => {
   const show = useStudyStore((s) => s.show);
+  const { playing } = usePhonograph();
   return (
     <div className="study-room absolute inset-0 overflow-hidden">
       {/* Back wall */}
@@ -45,7 +48,7 @@ export const StudyScene = ({ opening, onSecret, onActivity }: StudySceneProps) =
         </button>
 
         <button type="button" onClick={() => show("schemes")} className="slate absolute left-[34%] top-[13%] h-[36%] w-[32%] portrait:left-[33%] portrait:top-[15%] portrait:h-[33%] portrait:w-[34%]">
-          <span className="block font-deco uppercase tracking-wide whitespace-nowrap text-[clamp(1.3rem,4vh,2.8rem)] portrait:text-[min(5.2vw,2.4rem)] leading-tight text-[hsl(60_20%_88%/0.92)]">Rhyme school</span>
+          <span className="block font-deco uppercase tracking-wide whitespace-nowrap text-[clamp(0.95rem,2.6vh,1.8rem)] portrait:text-[min(3.1vw,1.4rem)] leading-tight text-[hsl(60_20%_88%/0.92)]">Rhyme school</span>
           <span className="mt-[2%] block font-display whitespace-nowrap text-[clamp(0.8rem,2.2vh,1.5rem)] leading-[1.25] portrait:text-[min(3.3vw,1.5rem)] text-[hsl(60_18%_84%/0.78)]">
             night <b className="text-[hsl(44_80%_70%)]">A</b> · stone <b className="text-[hsl(158_50%_66%)]">B</b>
             <br />
@@ -73,7 +76,10 @@ export const StudyScene = ({ opening, onSecret, onActivity }: StudySceneProps) =
       <div className="study-front pointer-events-none absolute inset-0">
         <div className="study-table absolute inset-x-[-4%] bottom-0 h-[44%] portrait:h-[56%]" aria-hidden="true" />
 
-        <Thing name="Speak a poem" onClick={() => onActivity("voice")} at={[17, 20, 27]} phone={[22, 38, 32]}>
+        <Thing name="Records" onClick={() => phonograph.tap()} at={[14, 24, 33]} phone={[22, 39, 36]}>
+          <Gramophone on={playing} className={art} />
+        </Thing>
+        <Thing name="Speak a poem" onClick={() => onActivity("voice")} at={[29, 9, 25]} phone={[18, 21, 28]}>
           <Microphone className={art} />
         </Thing>
         <Thing name="Train your ear" onClick={() => show("ear")} at={[82, 23, 23]} phone={[82, 40, 27]}>

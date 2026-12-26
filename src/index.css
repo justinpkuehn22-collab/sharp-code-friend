@@ -1,4 +1,4 @@
-@import "@fontsource/league-gothic/400.css";
+@import "@fontsource/bevan/400.css";
 @import "@fontsource/dancing-script/700.css";
 @import "@fontsource/playfair-display/400.css";
 @import "@fontsource/playfair-display/600.css";
@@ -399,15 +399,13 @@
   }
   /* Cast brass letters, lit from behind */
   .house-letters {
-    line-height: 0.92;
-    letter-spacing: 0.035em;
-    color: transparent;
-    background: linear-gradient(178deg, hsl(46 72% 80%) 8%, hsl(42 54% 58%) 40%, hsl(36 50% 34%) 56%, hsl(43 58% 62%) 78%, hsl(36 48% 38%));
-    background-clip: text;
-    -webkit-background-clip: text;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: hsl(41 48% 56%);
+    text-shadow: 0 -1px 0 hsl(44 66% 74%), 0 1px 0 hsl(34 44% 30%), 0 3px 0 hsl(30 44% 14%);
   }
   .house-sign {
-    filter: brightness(calc(0.74 + 0.26 * var(--lamp))) drop-shadow(0 2px 0 hsl(28 48% 13%)) drop-shadow(0 5px 5px hsl(0 0% 0% / 0.7)) drop-shadow(0 0 26px hsl(var(--lamp-h) 90% 55% / calc(0.4 * var(--lamp))));
+    filter: brightness(calc(0.78 + 0.22 * var(--lamp))) drop-shadow(0 6px 6px hsl(0 0% 0% / 0.7)) drop-shadow(0 0 30px hsl(var(--lamp-h) 90% 55% / calc(0.28 * var(--lamp))));
   }
   /* Drafts drawer */
   .drawer-front {
@@ -707,7 +705,8 @@ button.case:hover {
     radial-gradient(ellipse 80% 80% at 50% 45%, hsl(20 30% 4% / 0.35), hsl(20 30% 3% / 0.86));
 }
 
-/* The condensed sign lettering needs a little air wherever it's used */
+/* The house slab only comes in one weight */
 .font-deco {
-  letter-spacing: 0.03em;
+  font-weight: 400;
+  letter-spacing: 0.01em;
 }

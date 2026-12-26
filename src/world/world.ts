@@ -5,7 +5,7 @@ import type { Room } from "@/components/room-switcher";
 import * as props from "@/world/props";
 import * as tex from "@/world/textures";
 
-export type ThingId = "readings" | "schemes" | "voice" | "ear" | "sprint" | "dice" | "duel" | "secret";
+export type ThingId = "readings" | "schemes" | "music" | "voice" | "ear" | "sprint" | "dice" | "duel" | "secret";
 export interface WorldOptions {
   wallHue: number;
   lateNight: boolean;
@@ -42,6 +42,8 @@ export class World {
   onProgress: (from: Room, to: Room, t: number) => void = () => undefined;
   at: Room = "shelf";
   moving = false;
+  // Whether a record is on
+  playing = false;
 
   private kit = props.makeKit();
   private things: Thing[] = [];
@@ -56,6 +58,7 @@ export class World {
   private clock!: props.ClockModel;
   private gears: Array<{ o: THREE.Object3D; v: number }> = [];
   private arm!: THREE.Object3D;
+  private turntables: props.GramophoneModel[] = [];
   private door!: THREE.Group;
   private goldBook!: THREE.Object3D;
   private dust!: THREE.Points;
@@ -177,16 +180,17 @@ export class World {
     const low = props.bookcase(kit, W - 0.12, 0.8, 1, 19);
     low.group.position.set(0, -0.06, -0.06);
     g.add(low.group);
-    // Only what's on the real shelf: a radio on one side, a typewriter on the other
-    const radio = props.radio(kit);
-    radio.scale.setScalar(1.15);
-    radio.position.set(-1.08, 0.825, -0.1);
-    radio.rotation.y = 0.12;
+    // Only what's on the real shelf: a record player on one side, a typewriter on the other
+    const player = props.gramophone(kit);
+    player.group.scale.setScalar(1.75);
+    player.group.position.set(-1.06, 0.825, 0.07);
+    player.group.rotation.y = 0.3;
+    this.turntables.push(player);
     const machine = props.typewriter(kit);
     machine.scale.setScalar(1.75);
     machine.position.set(1.08, 0.825, -0.02);
     machine.rotation.y = -0.14;
-    g.add(radio, machine);
+    g.add(player.group, machine);
     for (const side of [-1, 1]) {
       const halo = props.glowSprite(kit, "#ffbf57", 2.2, this.o.lateNight ? 0.12 : 0.26);
       halo.position.set(side * 1.1, 1.7, -0.24);
@@ -198,7 +202,7 @@ export class World {
     g.add(c.group);
 
     const letters = tex.signTexture();
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.68), new THREE.MeshStandardMaterial({ map: letters, transparent: true, roughness: 0.4, metalness: 0.35, emissive: "#ffffff", emissiveMap: letters, emissiveIntensity: this.o.lateNight ? 0.2 : 0.5 }));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 0.617), new THREE.MeshStandardMaterial({ map: letters, transparent: true, roughness: 0.4, metalness: 0.35, emissive: "#ffffff", emissiveMap: letters, emissiveIntensity: this.o.lateNight ? 0.2 : 0.5 }));
     sign.position.set(0, 3.95, -0.3);
     const wash = props.glowSprite(kit, "#ffb84a", 4.4, this.o.lateNight ? 0.12 : 0.26);
     wash.scale.set(5, 1.7, 1);
@@ -316,7 +320,7 @@ export class World {
     const left = props.bookcase(kit, caseW, caseH, 7, 41);
     left.group.position.set(-cx, 0, -3.8);
     study.add(left.group);
-    this.things.push({ id: "readings", object: left.group, anchor: new THREE.Vector3(tall ? -0.95 : -cx, 1.62, -3.6), lift: 0 });
+    this.things.push({ id: "readings", object: left.group, anchor: new THREE.Vector3(tall ? -0.95 : -cx, tall ? 1.62 : 2.2, -3.6), lift: 0 });
 
     // The second case is a door, hinged on its far side
     const right = props.bookcase(kit, caseW, caseH, 7, 77, true);
@@ -379,19 +383,43 @@ export class World {
     halo.position.set(0, 2.7, -0.35);
     study.add(lamp, halo);
 
+    // The rest of the furniture: chairs by the fire, brass sconces, candles on the mantel
+    if (!tall) {
+      for (const s of [-1, 1]) {
+        const chair = props.armchair(kit);
+        chair.scale.setScalar(1.12);
+        chair.position.set(s * 1.72, 0, -2.55);
+        chair.rotation.y = -s * 0.62;
+        study.add(chair);
+        const light = props.sconce(kit, o.lateNight ? 0.25 : 0.6);
+        light.position.set(s * 1.23, 2.18, -3.96);
+        study.add(light);
+      }
+    }
+    for (const s of [-1, 1]) {
+      const c = props.candle(kit);
+      c.group.scale.setScalar(0.95);
+      c.group.position.set(s * (tall ? 0.44 : 0.78), 1.39, -3.82);
+      this.candles.push(c);
+      study.add(c.group);
+    }
+
     const m = props.metronome(kit);
     this.arm = m.arm;
     const c = props.candle(kit);
     this.candles.push(c);
     type Spot = [number, number, number, number];
     const at: Record<string, Spot> = tall
-      ? { voice: [-0.42, -0.86, 1.15, 0.2], ear: [0.44, -0.92, 1.1, -0.2], sprint: [-0.46, 0.24, 1, 0], duel: [0.06, -0.2, 0.95, 0], dice: [0.46, 0.34, 1.05, 0] }
-      : { voice: [-0.82, -0.3, 1.4, 0.25], ear: [1.08, -0.62, 1.2, -0.3], sprint: [0.58, -0.5, 1.15, 0], duel: [0, -0.26, 1.1, 0], dice: [0.78, 0.02, 1.2, 0] };
+      ? { music: [-0.4, -1.0, 1.05, 0.42], voice: [-0.5, -0.02, 1.05, 0.2], ear: [0.46, -0.98, 1.1, -0.2], sprint: [0.46, -0.42, 1, 0], duel: [0.06, 0.08, 0.95, 0], dice: [0.44, 0.62, 1.05, 0] }
+      : { music: [-1.16, -0.64, 1.35, 0.5], voice: [-0.58, 0.08, 1.15, 0.2], ear: [1.08, -0.62, 1.2, -0.3], sprint: [0.58, -0.5, 1.15, 0], duel: [0, -0.26, 1.1, 0], dice: [0.78, 0.02, 1.2, 0] };
     const put = (id: ThingId, obj: THREE.Object3D, anchor: [number, number, number]) => {
       const [x, z, k, turn] = at[id];
       obj.scale.setScalar(k);
       this.add(id, obj, x, z, anchor, turn);
     };
+    const player = props.gramophone(kit);
+    this.turntables.push(player);
+    put("music", player.group, [0.03, 0, 0.2]);
     put("voice", props.microphone(kit), [0, 0, 0.13]);
     put("ear", m.group, [0, 0, 0.14]);
     put("sprint", c.group, [0, 0, 0.11]);
@@ -715,6 +743,10 @@ export class World {
     });
     this.clock.pendulum.rotation.z = Math.sin(s * 3.1) * 0.16;
     this.arm.rotation.z = Math.sin(s * 4.2) * 0.42;
+    for (const t of this.turntables) {
+      if (this.playing) t.record.rotation.y -= dt * 4.6;
+      t.needle.rotation.y += ((this.playing ? 0 : -0.5) - t.needle.rotation.y) * (1 - Math.exp(-dt * 4));
+    }
     for (const g of this.gears) g.o.rotation.z += g.v * dt * (this.trip ? 2.4 : 1);
     this.dust.position.set(Math.sin(s * 0.09) * 0.25, Math.sin(s * 0.13) * 0.12, 0);
     for (const t of this.things) {
