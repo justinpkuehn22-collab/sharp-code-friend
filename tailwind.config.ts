@@ -15,7 +15,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        deco: ["Limelight", "Playfair Display", "serif"],
+        deco: ["League Gothic", "Oswald", "Impact", "sans-serif"],
         display: ['"Playfair Display"', "serif"],
         body: ['"Lora"', "serif"],
       },

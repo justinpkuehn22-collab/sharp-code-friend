@@ -4,7 +4,7 @@ import { useLoungeStore } from "@/stores/lounge-store";
 import { usePoemStore } from "@/stores/poem-store";
 import type { Poem } from "@/data/poems";
 
-const base = { guestPreview: false, ownerChoice: null, localChoice: null } as const;
+const base = { ownerChoice: null, localChoice: null } as const;
 
 describe("room theme", () => {
   it("opens in Gatsby green for everyone", () => {
@@ -13,7 +13,6 @@ describe("room theme", () => {
   it("lets the owner change it for the visit, and a guest on their device", () => {
     expect(effectiveTheme({ ...base, role: "admin", ownerChoice: "rouge", localChoice: "midnight" })).toBe("rouge");
     expect(effectiveTheme({ ...base, role: "reader", ownerChoice: "rouge", localChoice: "midnight" })).toBe("midnight");
-    expect(effectiveTheme({ ...base, role: "admin", guestPreview: true, ownerChoice: "rouge" })).toBe("emerald");
   });
   it("doesn't remember the owner's change, but does remember late night", () => {
     useLoungeStore.getState().setOwnerTheme("midnight");

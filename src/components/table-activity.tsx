@@ -4,13 +4,13 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Candle } from "@/components/bar-props";
 import { ChessBoard, type Piece } from "@/components/room-art";
 import { SchemeTiles } from "@/components/scheme-tiles";
-import { famousPoems } from "@/data/famous-poems";
+import { VoicePoem } from "@/components/voice-poem";
 import { rhymeSchemes } from "@/data/rhyme-schemes";
 import { constraints, duel, opponents, type DuelMove } from "@/lib/duel";
 import { useStudyStore } from "@/stores/study-store";
 import { cn } from "@/lib/utils";
 
-export type Activity = "duel" | "blackout" | "sprint" | "dice";
+export type Activity = "duel" | "voice" | "sprint" | "dice";
 export interface NewDraft {
   title: string;
   content: string;
@@ -146,67 +146,6 @@ const Duel = () => {
   );
 };
 
-// ---------- Blackout: find a poem inside a poem ----------
-const pages = famousPoems.filter((p) => p.text.length > 420);
-
-const Blackout = ({ onSave }: { onSave: (d: NewDraft) => void }) => {
-  const [n, setN] = useState(() => Math.floor(Math.random() * pages.length));
-  const [kept, setKept] = useState<Set<string>>(new Set());
-  const [dark, setDark] = useState(false);
-  const page = pages[n];
-  const lines = useMemo(() => page.text.split("\n").filter((l) => l.trim()).slice(0, 18).map((l) => l.split(/\s+/)), [page]);
-  const found = lines.map((ws, i) => ws.filter((_, j) => kept.has(`${i}-${j}`)).map((w) => w.replace(/^["“‘(]+|["”’),.;:!?—-]+$/g, "")).join(" ")).filter(Boolean);
-  const toggle = (k: string) =>
-    setKept((s) => {
-      const c = new Set(s);
-      if (!c.delete(k)) c.add(k);
-      return c;
-    });
-  return (
-    <div>
-      <p className="mb-4 text-sm leading-relaxed text-amber-100/80">Tap the words you want to keep, then black out the rest. What's left is yours.</p>
-      <div className="paper rounded-[3px] px-5 py-6 text-stone-900 sm:px-8">
-        {lines.map((ws, i) => (
-          <p key={i} className="font-body text-[17px] leading-[2.1]">
-            {ws.map((w, j) => {
-              const k = `${i}-${j}`;
-              const on = kept.has(k);
-              return (
-                <button
-                  key={k}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => toggle(k)}
-                  className={cn("rounded-[2px] px-1 transition-colors duration-300", on ? "bg-[hsl(44_80%_66%)] font-medium" : dark ? "rounded-none bg-stone-950 text-stone-950 shadow-[0_0_0_1.5px_rgb(12_10_9)]" : "hover:bg-stone-900/10")}
-                >
-                  {w}
-                </button>
-              );
-            })}
-          </p>
-        ))}
-        <p className="mt-4 text-sm italic text-stone-700">{page.title}, {page.poet}</p>
-      </div>
-      {found.length > 0 && <p className="mt-5 whitespace-pre-line border-l-2 border-amber-400/60 pl-4 font-body text-lg leading-relaxed text-amber-50" aria-live="polite">{found.join("\n")}</p>}
-      <div className="mt-5 flex flex-wrap gap-2">
-        <button type="button" className={brass} disabled={found.length === 0} onClick={() => onSave({ title: `Found in ${page.title}`, content: found.join("\n"), tags: ["blackout"] })}>Keep as a draft</button>
-        <button type="button" className={ghost} disabled={found.length === 0} onClick={() => setDark((d) => !d)}>{dark ? "Lift the ink" : "Black out the rest"}</button>
-        <button
-          type="button"
-          className={ghost}
-          onClick={() => {
-            setN((x) => (x + 1 + Math.floor(Math.random() * (pages.length - 1))) % pages.length);
-            setKept(new Set());
-            setDark(false);
-          }}
-        >
-          Another page
-        </button>
-      </div>
-    </div>
-  );
-};
-
 // ---------- Candle: write until it burns down ----------
 const Sprint = ({ onSave }: { onSave: (d: NewDraft) => void }) => {
   const [minutes, setMinutes] = useState<number | null>(null);
@@ -323,7 +262,7 @@ const DiceRoll = ({ onWrite }: { onWrite: TableActivityProps["onWrite"] }) => {
 
 const titles: Record<Activity, [string, string]> = {
   duel: ["Play a poet", "Answer a famous poet's line with the line that comes next"],
-  blackout: ["Blackout", "Make a poem by keeping only some of the words on a page"],
+  voice: ["Speak a poem", "Say a poem out loud and it's written down line by line"],
   sprint: ["By candlelight", "A timed writing sprint"],
   dice: ["Roll for it", "Dice pick a form and a rule to write with"],
 };
@@ -338,7 +277,7 @@ export const TableActivity = ({ activity, onClose, onSaveDraft, onWrite }: Table
             <DialogDescription className="sr-only">{titles[activity][1]}</DialogDescription>
           </DialogHeader>
           {activity === "duel" && <Duel />}
-          {activity === "blackout" && <Blackout onSave={(d) => { onSaveDraft(d); onClose(); }} />}
+          {activity === "voice" && <VoicePoem saveClass={brass} plainClass={ghost} onSave={(content) => { onSaveDraft({ title: "", content, tags: ["spoken"] }); onClose(); }} />}
           {activity === "sprint" && <Sprint onSave={(d) => { onSaveDraft(d); onClose(); }} />}
           {activity === "dice" && <DiceRoll onWrite={(n, f) => { onClose(); onWrite(n, f); }} />}
         </>

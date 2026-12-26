@@ -105,21 +105,23 @@ export const dialTexture = () =>
     });
   });
 
-export const neonTexture = (hue: number) =>
-  paint(1024, 256, (c) => {
-    c.clearRect(0, 0, 1024, 256);
-    c.textAlign = "center";
+// The house sign: the nib and keyhole, then the cast letters
+export const signTexture = () =>
+  paint(1280, 256, (c) => {
+    c.clearRect(0, 0, 1280, 256);
+    const brass = c.createLinearGradient(0, 40, 0, 216);
+    for (const [at, col] of [[0, "#f2dc9c"], [0.42, "#cda252"], [0.58, "#86602a"], [0.8, "#d3ac5e"], [1, "#8f6a33"]] as const) brass.addColorStop(at, col);
+    c.fillStyle = brass;
+    c.save();
+    c.translate(70, 20);
+    c.scale(2.2, 2.2);
+    c.fill(new Path2D("M18 2h28v13h-3v4c0 7 15 15 15 33 0 17-15 29-26 43C21 81 6 69 6 52c0-18 15-26 15-33v-4h-3z M32 33a9 9 0 0 0-4.6 16.7L24 65h16l-3.4-15.3A9 9 0 0 0 32 33z M31.1 65h1.8v23h-1.8z"), "evenodd");
+    c.restore();
+    c.textAlign = "left";
     c.textBaseline = "middle";
-    c.font = "700 138px 'Dancing Script', cursive";
-    for (const [blur, a] of [[60, 0.7], [26, 0.9], [8, 1]] as const) {
-      c.shadowColor = `hsl(${hue} 95% 55%)`;
-      c.shadowBlur = blur;
-      c.fillStyle = `hsl(${hue} 90% 72% / ${a})`;
-      c.fillText("The poetry room", 512, 128);
-    }
-    c.shadowBlur = 0;
-    c.fillStyle = `hsl(${hue} 90% 88%)`;
-    c.fillText("The poetry room", 512, 128);
+    c.font = "400 214px 'League Gothic', Impact, sans-serif";
+    (c as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "8px";
+    c.fillText("THE POETRY ROOM", 252, 134, 980);
   });
 
 export const slateTexture = () =>
@@ -136,9 +138,9 @@ export const slateTexture = () =>
     c.textAlign = "center";
     c.textBaseline = "middle";
     c.fillStyle = "#eceadb";
-    c.font = "700 104px 'Dancing Script', cursive";
-    c.fillText("Rhyme school", 512, 120);
-    c.font = "400 82px 'Dancing Script', cursive";
+    c.font = "400 128px 'League Gothic', Impact, sans-serif";
+    c.fillText("RHYME SCHOOL", 512, 120);
+    c.font = "400 62px 'Playfair Display', Georgia, serif";
     const row = (y: number, words: Array<[string, string]>) => {
       const total = words.reduce((s, [w]) => s + c.measureText(w).width, 0);
       let x = 512 - total / 2;
@@ -152,53 +154,6 @@ export const slateTexture = () =>
     const chalk = "#cfd2c2";
     row(258, [["night ", chalk], ["A", "#f0cd6a"], ["    stone ", chalk], ["B", "#7ed0ac"]]);
     row(360, [["light ", chalk], ["A", "#f0cd6a"], ["    alone ", chalk], ["B", "#7ed0ac"]]);
-  });
-
-export const cardTexture = (poet: string, title: string) =>
-  paint(512, 384, (c) => {
-    c.fillStyle = "#e6dabb";
-    c.fillRect(0, 0, 512, 384);
-    c.strokeStyle = "#24543f";
-    c.lineWidth = 5;
-    c.strokeRect(20, 20, 472, 344);
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    c.fillStyle = "#6d2230";
-    c.font = "italic 400 36px Lora, Georgia, serif";
-    c.fillText("Tonight's pour", 256, 78);
-    c.fillStyle = "#1c1510";
-    c.font = "600 52px 'Playfair Display', Georgia, serif";
-    const lines: string[] = [];
-    let line = "";
-    for (const w of title.split(" ")) {
-      if (line && c.measureText(`${line} ${w}`).width > 420) {
-        lines.push(line);
-        line = w;
-      } else line = line ? `${line} ${w}` : w;
-    }
-    lines.push(line);
-    const shown = lines.slice(0, 3);
-    shown.forEach((l, i) => c.fillText(l, 256, 190 + (i - (shown.length - 1) / 2) * 60));
-    c.font = "400 34px Lora, Georgia, serif";
-    c.fillStyle = "#4a3b2a";
-    c.fillText(poet, 256, 318);
-  });
-
-export const inkedTexture = () =>
-  paint(384, 512, (c) => {
-    c.fillStyle = "#e4d9bc";
-    c.fillRect(0, 0, 384, 512);
-    const r = seeded(31);
-    for (let y = 46; y < 470; y += 34) {
-      let x = 34;
-      const end = 230 + r() * 120;
-      while (x < end) {
-        const w = 26 + r() * 74;
-        c.fillStyle = r() > 0.8 ? "#d9bb5e" : "#15110d";
-        c.fillRect(x, y, Math.min(w, end - x), 22);
-        x += w + 4;
-      }
-    }
   });
 
 export const typedTexture = () =>

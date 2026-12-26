@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchBackendFeatures } from "@/services/shelf-service";
-import { Check, CloudOff, Eye, Loader2, Plus, BookOpen } from "lucide-react";
+import { Check, CloudOff, Loader2, Plus, BookOpen } from "lucide-react";
 import { toast } from "sonner";
 import { draftsOf, usePoemStore } from "@/stores/poem-store";
 import { useSessionStore } from "@/stores/session-store";
@@ -10,8 +10,8 @@ import { PoemBook } from "@/components/poem-book";
 import { bookSizes } from "@/lib/book-size";
 import { PoemReader } from "@/components/poem-reader";
 import { BackBar } from "@/components/back-bar";
-import { Candle, Coupe, Dice, Shaker } from "@/components/bar-props";
-import { NeonSign } from "@/components/neon-sign";
+import { Bookend } from "@/components/period-pieces";
+import { HouseSign } from "@/components/house-sign";
 import { DraftsDrawer } from "@/components/drafts-drawer";
 import { ShelfSearch } from "@/components/shelf-search";
 import { InsightsPanel } from "@/components/insights-panel";
@@ -61,30 +61,22 @@ const SaveIndicator = ({ status }: { status: SaveStatus }) => {
   return null;
 };
 
-// Something for each end of a shelf that isn't full
-const ends = [
-  [<Candle key="l" className="h-20 w-auto sm:h-24" />, <Coupe key="r" className="h-14 w-auto sm:h-[4.5rem]" />],
-  [<Dice key="l" className="h-8 w-auto sm:h-10" />, <Candle key="r" className="h-20 w-auto sm:h-24" />],
-  [<Coupe key="l" className="h-14 w-auto sm:h-[4.5rem]" />, <Shaker key="r" className="h-[4.5rem] w-auto sm:h-24" />],
-];
-
 // One shelf of books with its plank
 const Shelf = ({ books, bookIndex, sizes, onOpen, row, full }: { books: Poem[]; bookIndex: Map<string, number>; sizes: Map<string, number>; onOpen: (id: string) => void; row: number; full: boolean }) => {
-  const [left, right] = ends[row % ends.length];
   // On a phone there's only room when the shelf is short of books
-  const room = full ? "hidden sm:flex" : "flex";
+  const end = `${full ? "hidden sm:block" : "block"} h-[104px] w-auto shrink-0 sm:h-[136px]`;
   return (
     <div className="lamp-wash relative">
       <div className="flex items-end justify-between gap-2 px-3 pt-9 sm:px-6">
-        <span className={`${room} w-14 shrink-0 justify-center sm:w-20`} aria-hidden="true">{left}</span>
         <div className="flex flex-1 items-end justify-center gap-1.5 sm:gap-2.5">
+          <Bookend kind={row} className={end} />
           {books.map((poem) => (
             <div key={poem.id} className="animate-fade-in">
               <PoemBook poem={poem} index={bookIndex.get(poem.id) ?? 0} size={sizes.get(poem.id)} onOpen={onOpen} />
             </div>
           ))}
+          <Bookend kind={row} flip className={end} />
         </div>
-        <span className={`${room} w-14 shrink-0 justify-center sm:w-20`} aria-hidden="true">{right}</span>
       </div>
       <div className="shelf-plank relative h-4 overflow-hidden">
         <div className="absolute inset-x-0 top-0 h-px bg-white/10" />
@@ -98,19 +90,11 @@ const Shelf = ({ books, bookIndex, sizes, onOpen, row, full }: { books: Poem[]; 
 export const Index = () => {
   const { poems, createPoem, updatePoem, discardIfEmpty, dropRevisionIfSame, importPoems, publishPoem, startRevision } = usePoemStore();
   const { token, role, signOut } = useSessionStore();
-  const isOwner = role === "admin";
-  // Lets the owner see the shelf exactly as guests with the reader's code do
-  const [viewAsGuest, setViewAsGuest] = useState(false);
-  const isAdmin = isOwner && !viewAsGuest;
-  // The room's colours follow "View as guest" too
-  const setGuestPreview = useLoungeStore((s) => s.setGuestPreview);
-  useEffect(() => {
-    setGuestPreview(viewAsGuest);
-    return () => setGuestPreview(false);
-  }, [viewAsGuest, setGuestPreview]);
-  const saveStatus = useShelfAutosave(token, isOwner);
+  // The word you knock with decides what you see; the room never mentions it
+  const isAdmin = role === "admin";
+  const saveStatus = useShelfAutosave(token, isAdmin);
   // The library only appears once the backend can store favorites properly
-  const features = useQuery({ queryKey: ["backend-features"], queryFn: fetchBackendFeatures, enabled: isOwner, staleTime: 5 * 60_000 });
+  const features = useQuery({ queryKey: ["backend-features"], queryFn: fetchBackendFeatures, enabled: isAdmin, staleTime: 5 * 60_000 });
   const canFavorite = features.data?.includes("favorites") ?? false;
 
   const booksPerShelf = useIsMobile() ? 5 : 7;
@@ -223,7 +207,7 @@ export const Index = () => {
   };
 
   const leave = () => {
-    if (isOwner && saveStatus === "saving") {
+    if (isAdmin && saveStatus === "saving") {
       toast.message("Hold on, still saving your last change.");
       return;
     }
@@ -233,14 +217,8 @@ export const Index = () => {
   return (
     <>
     <div {...rooms.shelfProps} className="room-backdrop room-pan flex min-h-screen overflow-x-clip flex-col items-center px-3 pt-7 sm:px-4 sm:pt-10">
-      <NeonSign />
-      <header className="mb-4 flex w-full max-w-3xl flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 font-display text-sm italic text-amber-100/70">
-          <span className="rounded-sm border border-amber-400/40 px-1.5 py-px font-body text-[10px] not-italic uppercase tracking-[0.2em] text-amber-300">
-            {isOwner ? (viewAsGuest ? "Guest view" : "Admin") : "Guest"}
-          </span>
-          {isOwner && viewAsGuest && <Eye size={13} aria-hidden="true" className="not-italic" />}
-        </p>
+      <HouseSign className="mb-5 sm:mb-8" />
+      <header className="mb-4 flex w-full max-w-3xl flex-wrap items-center justify-end gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {isAdmin && <SaveIndicator status={saveStatus} />}
           {isAdmin && (
@@ -249,17 +227,12 @@ export const Index = () => {
             </button>
           )}
           <RoomMenu
-            isOwner={isOwner}
-            viewAsGuest={viewAsGuest}
+            isOwner={isAdmin}
             className={`${pill} border border-amber-100/20 bg-black/30 text-amber-100/85 hover:text-amber-50`}
             onShare={() => setShareOpen(true)}
             onLibrary={canFavorite ? () => setLibraryOpen(true) : undefined}
             onStudy={() => rooms.go("study")}
             onInsights={() => setInsightsOpen(true)}
-            onToggleGuestView={() => {
-              setOpenId(null);
-              setViewAsGuest((v) => !v);
-            }}
             onCopyAll={copyAll}
             onPaste={() => void paste()}
             onLeave={leave}
@@ -273,7 +246,7 @@ export const Index = () => {
         </div>
 
         <div className="shelf-back mx-3 sm:mx-5">
-          <BackBar onWrite={isAdmin ? () => writeNew() : undefined} />
+          <BackBar onWrite={isAdmin ? () => writeNew() : undefined} onStudy={isAdmin ? () => rooms.go("study") : undefined} onSurprise={random} />
 
           {isAdmin && <DraftsDrawer onOpen={setOpenId} onPublish={publish} />}
 
@@ -285,7 +258,7 @@ export const Index = () => {
             tags={tags}
             shown={visible.length}
             total={written.length}
-            onRandom={random}
+            onRandom={isAdmin ? random : undefined}
           />
           <div className="pb-7" />
 
@@ -339,15 +312,7 @@ export const Index = () => {
         </div>
       </div>
 
-      {/* The bar at the foot of the room */}
-      <div className="mt-10 self-stretch" aria-hidden="true">
-        <div className="relative z-10 -mb-3 flex items-end justify-center gap-6 sm:gap-10">
-          <Dice className="h-9 w-auto" />
-          <Candle className="h-24 w-auto" />
-          <Coupe className="h-[4.5rem] w-auto" />
-        </div>
-        <div className="bar-top -mx-3 h-20 sm:-mx-4 sm:h-24" />
-      </div>
+      <div className="h-24" />
     </div>
 
       {isAdmin && (
@@ -360,12 +325,11 @@ export const Index = () => {
               busy={openId !== null || activity !== null || studyOpen || libraryOpen}
               onSecret={rooms.openSecret}
               onActivity={setActivity}
-              onWrite={() => writeNew()}
               onFail={() => setIn3D(false)}
             />
           ) : (
             <div {...rooms.studyProps} className="room-pan room-layer">
-              <StudyScene opening={rooms.opening} onSecret={rooms.openSecret} onActivity={setActivity} onWrite={() => writeNew()} />
+              <StudyScene opening={rooms.opening} onSecret={rooms.openSecret} onActivity={setActivity} />
             </div>
           )}
           <div {...rooms.backProps} className={`room-pan room-layer room-behind ${in3D ? "room-glass" : ""}`}>

@@ -10,7 +10,8 @@ interface ShelfSearchProps {
   tags: Array<{ tag: string; count: number }>;
   shown: number;
   total: number;
-  onRandom: () => void;
+  // Left out when there's a globe on the shelf for it
+  onRandom?: () => void;
 }
 
 const chip = (active: boolean) =>
@@ -33,14 +34,14 @@ export const ShelfSearch = ({ filter, onChange, moods, tags, shown, total, onRan
           className="w-full bg-transparent text-sm text-amber-50 outline-none placeholder:text-amber-100/35"
         />
       </label>
-      <button
+      {onRandom && <button
         type="button"
         onClick={onRandom}
         disabled={shown === 0}
         className="flex items-center gap-1.5 rounded-full border border-amber-100/15 bg-black/25 px-3 text-xs text-amber-100/80 transition hover:text-amber-50 disabled:opacity-40"
       >
         <Shuffle size={13} aria-hidden="true" /> Surprise me
-      </button>
+      </button>}
     </div>
 
     {(moods.length > 0 || tags.length > 0) && (

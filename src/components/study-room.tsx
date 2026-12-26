@@ -23,7 +23,7 @@ interface StudyRoomProps {
 const tabs: Array<{ id: StudyTab; label: string }> = [
   { id: "poems", label: "Close readings" },
   { id: "schemes", label: "Rhyme school" },
-  { id: "flights", label: "Tasting flights" },
+  { id: "flights", label: "Reading lists" },
   { id: "ear", label: "Train your ear" },
 ];
 const label = "text-[11px] uppercase tracking-[0.2em] text-amber-400/80";
@@ -164,7 +164,7 @@ export const StudyRoom = ({ isAdmin, canSave, onWrite }: StudyRoomProps) => {
             <>
               {step >= 0 && flight && (
                 <p className="mb-5 border-l-2 border-amber-400/60 pl-3 font-display text-sm italic text-amber-100/80">
-                  Glass {step + 1} of {flight.pours.length}. {flight.pours[step].because}
+                  Poem {step + 1} of {flight.pours.length}. {flight.pours[step].because}
                 </p>
               )}
               <PoemStudyView key={poem.id} poem={poem} isAdmin={isAdmin} canSave={canSave} onWrite={write} />
@@ -172,7 +172,7 @@ export const StudyRoom = ({ isAdmin, canSave, onWrite }: StudyRoomProps) => {
                 <div className="mt-8 border-t border-amber-100/10 pt-5">
                   {nextPour ? (
                     <button type="button" onClick={() => openPoem(nextPour.poemId)} className="brass-plate rounded-full px-4 py-2 text-xs font-semibold text-stone-900">
-                      Next glass: {famousById.get(nextPour.poemId)?.title}
+                      Next: {famousById.get(nextPour.poemId)?.title}
                     </button>
                   ) : (
                     <p className="font-display text-lg italic text-amber-100/85">{flight.after}</p>

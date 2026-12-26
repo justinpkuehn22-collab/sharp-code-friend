@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Room } from "@/components/room-switcher";
 import type { Activity } from "@/components/table-activity";
 import { useRoomTheme } from "@/components/room-theme-picker";
-import { poemOfTheDay } from "@/lib/study";
 import { useLoungeStore } from "@/stores/lounge-store";
 import { useStudyStore } from "@/stores/study-store";
 import type { ThingId, World } from "@/world/world";
@@ -22,11 +21,8 @@ export const can3D = (): boolean => {
 const names: Record<Exclude<ThingId, "secret">, string> = {
   readings: "Close readings",
   schemes: "Rhyme school",
-  write: "Write",
-  pour: "Tonight's pour",
-  flights: "Tasting flights",
+  voice: "Speak a poem",
   ear: "Train your ear",
-  blackout: "Blackout",
   sprint: "By candlelight",
   dice: "Roll for it",
   duel: "Play a poet",
@@ -48,11 +44,10 @@ interface World3DProps {
   busy: boolean;
   onSecret: () => void;
   onActivity: (a: Activity) => void;
-  onWrite: () => void;
   onFail: () => void;
 }
 
-export const World3D = ({ room, settled, onSettled, busy, onSecret, onActivity, onWrite, onFail }: World3DProps) => {
+export const World3D = ({ room, settled, onSettled, busy, onSecret, onActivity, onFail }: World3DProps) => {
   const canvas = useRef<HTMLCanvasElement>(null);
   const world = useRef<World | null>(null);
   const labels = useRef(new Map<ThingId, HTMLButtonElement>());
@@ -63,7 +58,6 @@ export const World3D = ({ room, settled, onSettled, busy, onSecret, onActivity, 
   const theme = useRoomTheme();
   const lateNight = useLoungeStore((s) => s.lateNight);
   const show = useStudyStore((s) => s.show);
-  const openPoem = useStudyStore((s) => s.openPoem);
   const now = useRef({ room, settled, onSettled, onFail });
   now.current = { room, settled, onSettled, onFail };
 
@@ -87,18 +81,14 @@ export const World3D = ({ room, settled, onSettled, busy, onSecret, onActivity, 
       try {
         const [{ World: Place }] = await Promise.all([
           import("@/world/world"),
-          ...["700 40px 'Dancing Script'", "400 40px 'Dancing Script'", "700 40px 'Playfair Display'", "600 40px 'Playfair Display'", "400 40px Lora"].map((f) => document.fonts?.load(f).catch(() => [])),
+          ...["400 40px 'League Gothic'", "700 40px 'Playfair Display'", "600 40px 'Playfair Display'", "400 40px Lora"].map((f) => document.fonts?.load(f).catch(() => [])),
         ]);
         if (gone || !canvas.current) return;
         const css = getComputedStyle(document.documentElement);
-        const poem = poemOfTheDay(Math.floor(Date.now() / 86_400_000));
         built = new Place(canvas.current, {
           wallHue: Number(css.getPropertyValue("--wall-h")) || 165,
-          neonHue: Number(css.getPropertyValue("--glow-h")) || 140,
           lateNight,
           portrait,
-          poet: poem.poet,
-          title: poem.title,
         });
         built.onLabels = (list) => {
           for (const { id, x, y } of list) {
@@ -201,14 +191,11 @@ export const World3D = ({ room, settled, onSettled, busy, onSecret, onActivity, 
       window.setTimeout(() => {
         if (id === "readings") show("poems");
         else if (id === "schemes") show("schemes");
-        else if (id === "flights") show("flights");
         else if (id === "ear") show("ear");
-        else if (id === "pour") openPoem(poemOfTheDay(Math.floor(Date.now() / 86_400_000)).id);
-        else if (id === "write") onWrite();
         else onActivity(id);
       }, 520);
     },
-    [onSecret, onWrite, onActivity, show, openPoem],
+    [onSecret, onActivity, show],
   );
 
   const lastLook = useRef(0);

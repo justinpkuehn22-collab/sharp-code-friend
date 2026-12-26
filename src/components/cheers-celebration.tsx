@@ -64,7 +64,7 @@ export const CheersCelebration = ({ trigger, withSound, onDone }: CheersCelebrat
           ))}
         </div>
       </div>
-      <p className="neon-amber relative mt-6 animate-cheers-text font-['Dancing_Script',cursive] text-4xl opacity-0 sm:text-5xl">
+      <p className="house-letters relative mt-6 animate-cheers-text font-deco text-5xl uppercase opacity-0 sm:text-6xl">
         Cheers to a new poem
       </p>
     </div>,
