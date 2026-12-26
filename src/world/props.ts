@@ -421,37 +421,82 @@ export const armchair = (kit: Kit) => {
   return g;
 };
 
-// A tombstone radio, about 1934
-export const radio = (kit: Kit) => {
-  const g = new THREE.Group();
-  const arch = (w: number, h: number, straight: number) => {
-    const s = new THREE.Shape();
-    s.moveTo(-w / 2, 0);
-    s.lineTo(w / 2, 0);
-    s.lineTo(w / 2, straight);
-    s.bezierCurveTo(w / 2, h * 0.86, w * 0.3, h, 0, h);
-    s.bezierCurveTo(-w * 0.3, h, -w / 2, h * 0.86, -w / 2, straight);
-    s.closePath();
-    return s;
-  };
-  const front = 0.13;
-  g.add(mesh(new THREE.ExtrudeGeometry(arch(0.56, 0.76, 0.42), { depth: 0.24, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 3, curveSegments: 32 }), kit.wood, 0, 0.03, front - 0.24));
-  g.add(box(0.64, 0.035, 0.34, kit.darkWood, 0, 0.018, 0.01));
-  g.add(mesh(new THREE.ShapeGeometry(arch(0.36, 0.31, 0.1), 32), mat("#6a5230", 0.95), 0, 0.41, front + 0.014));
-  for (const x of [-0.12, -0.06, 0, 0.06, 0.12]) g.add(box(0.016, 0.31 - Math.abs(x) * 0.9, 0.012, kit.darkWood, x, 0.41 + (0.31 - Math.abs(x) * 0.9) / 2, front + 0.018));
-  g.add(box(0.36, 0.016, 0.012, kit.darkWood, 0, 0.5, front + 0.02));
-  const glass = new THREE.MeshStandardMaterial({ color: "#ffd98a", emissive: "#ffb84a", emissiveIntensity: 0.9, roughness: 0.4 });
-  g.add(mesh(new THREE.ShapeGeometry(arch(0.22, 0.13, 0.04), 24), glass, 0, 0.23, front + 0.016));
-  g.add(mesh(new THREE.TorusGeometry(0.115, 0.008, 10, 40, Math.PI), kit.brass, 0, 0.25, front + 0.016), box(0.24, 0.012, 0.012, kit.brass, 0, 0.228, front + 0.018));
-  const needle = box(0.005, 0.09, 0.004, mat("#6d1a22"), 0.02, 0.28, front + 0.022);
-  needle.rotation.z = -0.4;
-  g.add(needle);
-  for (const x of [-0.15, 0, 0.15]) {
-    const k = cyl(0.03, 0.034, 0.03, kit.darkWood, x, 0.13, front + 0.028, 24);
-    k.rotation.x = Math.PI / 2;
-    const ring = mesh(new THREE.TorusGeometry(0.034, 0.004, 8, 28), kit.brass, x, 0.13, front + 0.016);
-    g.add(k, ring);
+// A horn gramophone, about 1925
+export interface GramophoneModel {
+  group: THREE.Group;
+  record: THREE.Group;
+  needle: THREE.Group;
+}
+export const gramophone = (kit: Kit): GramophoneModel => {
+  const group = new THREE.Group();
+  const top = 0.135;
+  group.add(box(0.36, 0.022, 0.36, kit.darkWood, 0, 0.011, 0), soft(0.32, 0.1, 0.32, 0.006, kit.wood, 0, 0.07, 0), box(0.345, 0.014, 0.345, kit.darkWood, 0, 0.126, 0));
+  for (const y of [0.028, 0.113]) group.add(box(0.325, 0.004, 0.325, kit.brass, 0, y, 0));
+  // Crank
+  const crank = cyl(0.005, 0.005, 0.07, kit.brass, 0.19, 0.07, 0.03, 10);
+  crank.rotation.z = Math.PI / 2;
+  group.add(crank, cyl(0.005, 0.005, 0.06, kit.brass, 0.223, 0.095, 0.03, 10), cyl(0.011, 0.011, 0.03, kit.darkWood, 0.223, 0.135, 0.03, 14));
+  // Record, with an off-centre shine so you can see it turn
+  const record = new THREE.Group();
+  record.position.set(-0.01, top + 0.008, 0.02);
+  const shellac = mat("#0c0b0a", 0.22, 0.1);
+  record.add(cyl(0.14, 0.14, 0.005, shellac, 0, 0, 0, 56), cyl(0.045, 0.045, 0.0062, mat("#6d1a22", 0.5), 0, 0.0006, 0, 32), cyl(0.004, 0.004, 0.018, kit.brass, 0, 0.006, 0, 10));
+  for (const r of [0.07, 0.092, 0.115]) record.add(mesh(new THREE.TorusGeometry(r, 0.0006, 4, 60).rotateX(Math.PI / 2), mat("#38322a", 0.4), 0, 0.0028, 0));
+  const mark = mesh(new THREE.RingGeometry(0.052, 0.134, 24, 1, 0, 0.32).rotateX(-Math.PI / 2), mat("#3a352d", 0.3), 0, 0.0032, 0);
+  const label = box(0.03, 0.001, 0.006, kit.brass, 0.024, 0.0042, 0);
+  record.add(mark, label);
+  group.add(record);
+  // Arm and sound box, swinging from the back corner
+  const needle = new THREE.Group();
+  needle.position.set(0.135, top + 0.045, -0.13);
+  const tube = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(-0.02, 0.012, 0.06), new THREE.Vector3(-0.055, 0.004, 0.125)]), 24, 0.0075, 10), kit.brass);
+  const head = cyl(0.021, 0.021, 0.013, kit.brass, -0.06, -0.008, 0.135, 28);
+  head.rotation.set(0, 0.4, Math.PI / 2);
+  needle.add(tube, head);
+  group.add(needle, cyl(0.016, 0.02, 0.05, kit.brass, 0.135, top + 0.02, -0.13, 18));
+  // Horn: an elbow up from the arm, opening into fluted petals
+  const from = new THREE.Vector3(0.135, top + 0.04, -0.13);
+  const throat = new THREE.Vector3(0.07, top + 0.225, -0.115);
+  group.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([from, new THREE.Vector3(0.142, top + 0.12, -0.165), new THREE.Vector3(0.115, top + 0.2, -0.16), throat]), 30, 0.014, 14), kit.brass));
+  const rows = 26;
+  const seg = 80;
+  const pos: number[] = [];
+  const idx: number[] = [];
+  for (let i = 0; i <= rows; i++) {
+    const t = i / rows;
+    for (let k = 0; k <= seg; k++) {
+      const a = (k / seg) * Math.PI * 2;
+      const flute = 1 + (Math.abs(Math.cos(a * 5)) - 0.6) * 0.13 * t ** 2;
+      const r = (0.014 + 0.05 * t + 0.135 * t ** 4.2) * flute;
+      pos.push(Math.cos(a) * r, 0.3 * t - 0.035 * t ** 9, Math.sin(a) * r);
+    }
   }
+  for (let i = 0; i < rows; i++) for (let k = 0; k < seg; k++) {
+    const p = i * (seg + 1) + k;
+    idx.push(p, p + seg + 1, p + 1, p + 1, p + seg + 1, p + seg + 2);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const horn = mesh(geo, new THREE.MeshStandardMaterial({ color: "#c79a4b", roughness: 0.3, metalness: 0.92, side: THREE.DoubleSide }));
+  // Its own shadow on the inside of the flare comes out as speckles
+  horn.receiveShadow = false;
+  horn.position.copy(throat);
+  horn.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-0.32, 0.52, 0.79).normalize());
+  group.add(horn);
+  return { group, record, needle };
+};
+
+// A brass wall light with a frosted shade
+export const sconce = (kit: Kit, bright: number) => {
+  const g = new THREE.Group();
+  g.add(box(0.075, 0.24, 0.02, kit.brass, 0, 0, 0.01), box(0.05, 0.28, 0.024, kit.brass, 0, 0, 0.01), cyl(0.008, 0.008, 0.09, kit.brass, 0, -0.02, 0.06, 10), cyl(0.036, 0.016, 0.03, kit.brass, 0, 0, 0.1, 20));
+  g.add(mesh(lathe([[0.022, 0], [0.036, 0.03], [0.05, 0.1], [0.062, 0.16]]), new THREE.MeshStandardMaterial({ color: "#f0dcae", emissive: "#ffc86e", emissiveIntensity: bright * 1.5, roughness: 0.7, side: THREE.DoubleSide }), 0, 0.015, 0.1));
+  const halo = glowSprite(kit, "#ffc768", 1.25, bright * 0.6);
+  halo.position.set(0, 0.12, 0.14);
+  g.add(halo);
+  g.traverse((o) => (o.castShadow = false));
   return g;
 };
 

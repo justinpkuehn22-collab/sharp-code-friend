@@ -67,49 +67,62 @@ export const Bookend = ({ kind, flip = false, className }: { kind: number; flip?
   );
 };
 
-// A tombstone radio, about 1934. The dial lights up when it's playing.
-export const Radio = ({ on, className }: { on: boolean; className?: string }) => {
+// A horn gramophone, about 1925. The arm drops and the record turns while it's playing.
+const petals = (() => {
+  const at = (r: number, a: number) => `${(84 + Math.cos(a) * r).toFixed(1)} ${(64 + Math.sin(a) * r * 0.94).toFixed(1)}`;
+  const n = 10;
+  const step = (Math.PI * 2) / n;
+  const ring = Array.from({ length: n }, (_, i) => `Q${at(69, (i + 0.5) * step)} ${at(58, (i + 1) * step)}`).join("");
+  return { edge: `M${at(58, 0)}${ring}z`, ribs: Array.from({ length: n }, (_, i) => `M92 72L${at(58, i * step)}`).join("") };
+})();
+export const Gramophone = ({ on, className }: { on: boolean; className?: string }) => {
   const id = useId();
   return (
-    <svg viewBox="0 0 150 200" className={cn("period-piece block", className)} aria-hidden="true">
+    <svg viewBox="0 0 168 226" className={cn("period-piece block", className)} aria-hidden="true">
       <defs>
         <linearGradient id={`${id}w`} x1="0" x2="1">
           <stop offset="0" stopColor="hsl(24 30% 9%)" />
-          <stop offset=".22" stopColor="hsl(27 32% 20%)" />
-          <stop offset=".5" stopColor="hsl(30 34% 26%)" />
-          <stop offset=".8" stopColor="hsl(26 32% 18%)" />
+          <stop offset=".25" stopColor="hsl(27 32% 21%)" />
+          <stop offset=".6" stopColor="hsl(29 32% 24%)" />
           <stop offset="1" stopColor="hsl(22 30% 8%)" />
         </linearGradient>
-        <pattern id={`${id}c`} width="5" height="5" patternUnits="userSpaceOnUse">
-          <rect width="5" height="5" fill="hsl(38 36% 34%)" />
-          <path d="M0 0l5 5M5 0L0 5" stroke="hsl(34 40% 20%)" strokeWidth="1" />
-        </pattern>
-        <radialGradient id={`${id}d`} cx=".5" cy=".6" r=".7">
-          <stop offset="0" stopColor="hsl(46 95% 82%)" />
-          <stop offset="1" stopColor="hsl(41 80% 52%)" />
+        <radialGradient id={`${id}h`} cx=".56" cy=".58" r=".62">
+          <stop offset="0" stopColor="hsl(26 50% 5%)" />
+          <stop offset=".2" stopColor="hsl(34 46% 17%)" />
+          <stop offset=".62" stopColor="hsl(40 48% 42%)" />
+          <stop offset=".88" stopColor="hsl(44 58% 64%)" />
+          <stop offset="1" stopColor="hsl(38 46% 40%)" />
         </radialGradient>
+        <Bronze id={`${id}b`} />
       </defs>
-      <path d="M8 192V82C8 34 38 8 75 8s67 26 67 74v110z" fill={`url(#${id}w)`} />
-      <path d="M17 184V84c0-40 25-66 58-66s58 26 58 66v100z" fill="none" stroke="hsl(42 50% 46% / .75)" strokeWidth="1.6" />
-      <path d="M30 104V84c0-32 18-52 45-52s45 20 45 52v20z" fill={`url(#${id}c)`} stroke="hsl(20 46% 10%)" strokeWidth="2.5" />
-      <path d="M75 32v72M58 35v69M92 35v69M43 48v56M107 48v56" stroke={`url(#${id}w)`} strokeWidth="6" />
-      <path d="M30 84h90" stroke={`url(#${id}w)`} strokeWidth="5" />
-      {on && <ellipse cx="75" cy="133" rx="52" ry="34" fill="hsl(44 95% 60% / .28)" />}
-      <path d="M45 152v-12c0-15 13-26 30-26s30 11 30 26v12z" fill={on ? `url(#${id}d)` : "hsl(40 34% 46%)"} stroke="hsl(42 55% 46%)" strokeWidth="3" />
-      <path d="M52 143a24 22 0 0 1 46 0" fill="none" stroke="hsl(24 50% 16%)" strokeWidth="1.2" />
-      {[-60, -40, -20, 0, 20, 40, 60].map((a) => (
-        <path key={a} d="M75 121v6" stroke="hsl(24 50% 16%)" strokeWidth="1.6" transform={`rotate(${a} 75 146)`} />
-      ))}
-      <path d="M75 148V124" stroke="hsl(354 62% 32%)" strokeWidth="2.2" strokeLinecap="round" className="transition-transform duration-1000 [transform-origin:75px_148px]" style={{ transform: `rotate(${on ? 28 : -44}deg)` }} />
-      {[38, 75, 112].map((x) => (
-        <g key={x}>
-          <circle cx={x} cy="171" r="9" fill="hsl(20 30% 8%)" />
-          <circle cx={x} cy="170" r="7.4" fill="hsl(24 34% 22%)" stroke="hsl(42 50% 46%)" strokeWidth="1.2" />
-          <path d={`M${x} 164v5`} stroke="hsl(44 60% 70%)" strokeWidth="1.6" strokeLinecap="round" />
-        </g>
-      ))}
-      <path d="M2 190h146v9H2z" fill="hsl(24 30% 8%)" />
-      <path d="M2 190h146" stroke="hsl(30 50% 38%)" strokeWidth="1.5" />
+      {/* Neck, from behind the horn down to the box */}
+      <path d="M104 86c30 20 42 42 36 72" fill="none" stroke={`url(#${id}b)`} strokeWidth="15" strokeLinecap="round" />
+      <path d="M128 158h24v12h-24z" fill="hsl(38 44% 40%)" />
+      {/* Turntable */}
+      <ellipse cx="80" cy="165" rx="55" ry="10" fill="hsl(38 40% 34%)" />
+      <ellipse cx="80" cy="162" rx="53" ry="9.5" fill="hsl(20 8% 6%)" />
+      <ellipse cx="80" cy="162" rx="42" ry="7.2" fill="none" stroke="hsl(40 10% 34%)" strokeWidth="1" />
+      <ellipse cx="80" cy="162" rx="33" ry="5.6" fill="none" stroke="hsl(40 10% 62%)" strokeWidth="1.6" strokeDasharray="22 38" opacity={on ? 0.9 : 0.35}>
+        {on && <animate attributeName="stroke-dashoffset" from="0" to="-120" dur="1.6s" repeatCount="indefinite" />}
+      </ellipse>
+      <ellipse cx="80" cy="161.6" rx="16" ry="3" fill="hsl(354 52% 32%)" />
+      {/* Arm */}
+      <g className="transition-transform duration-700 [transform-origin:140px_156px]" style={{ transform: `rotate(${on ? 0 : 9}deg)` }}>
+        <path d="M140 156c-14-10-26-9-36 2" fill="none" stroke="hsl(42 50% 56%)" strokeWidth="5" strokeLinecap="round" />
+        <circle cx="104" cy="157" r="6.5" fill="hsl(42 44% 46%)" stroke="hsl(30 40% 14%)" />
+      </g>
+      {/* Horn */}
+      <path d={petals.edge} fill={`url(#${id}h)`} stroke="hsl(45 66% 70%)" strokeWidth="2" />
+      <path d={petals.ribs} stroke="hsl(30 46% 18% / .75)" strokeWidth="1.6" />
+      <circle cx="92" cy="72" r="10" fill="hsl(26 50% 4%)" />
+      {/* Box */}
+      <path d="M18 170h126l5 8H13z" fill="hsl(28 32% 27%)" />
+      <path d="M17 178h128v34H17z" fill={`url(#${id}w)`} />
+      <path d="M27 185h108v20H27z" fill="none" stroke="hsl(42 48% 46% / .8)" strokeWidth="1.5" />
+      <path d="M68 195h26M75 189l6 6-6 6M87 189l-6 6 6 6" stroke="hsl(42 52% 52%)" strokeWidth="1.6" fill="none" />
+      <path d="M9 212h144v11H9z" fill="hsl(24 30% 9%)" />
+      <path d="M9 212h144" stroke="hsl(40 46% 42%)" strokeWidth="1.5" />
+      <path d="M145 196h13v-9" stroke="hsl(42 44% 48%)" strokeWidth="3.5" fill="none" strokeLinecap="round" />
     </svg>
   );
 };

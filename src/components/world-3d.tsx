@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Room } from "@/components/room-switcher";
 import type { Activity } from "@/components/table-activity";
 import { useRoomTheme } from "@/components/room-theme-picker";
+import { phonograph } from "@/lib/audio/phonograph";
+import { usePhonograph } from "@/hooks/use-phonograph";
 import { useLoungeStore } from "@/stores/lounge-store";
 import { useStudyStore } from "@/stores/study-store";
 import type { ThingId, World } from "@/world/world";
@@ -21,6 +23,7 @@ export const can3D = (): boolean => {
 const names: Record<Exclude<ThingId, "secret">, string> = {
   readings: "Close readings",
   schemes: "Rhyme school",
+  music: "Records",
   voice: "Speak a poem",
   ear: "Train your ear",
   sprint: "By candlelight",
@@ -81,7 +84,7 @@ export const World3D = ({ room, settled, onSettled, busy, onSecret, onActivity, 
       try {
         const [{ World: Place }] = await Promise.all([
           import("@/world/world"),
-          ...["400 40px 'League Gothic'", "700 40px 'Playfair Display'", "600 40px 'Playfair Display'", "400 40px Lora"].map((f) => document.fonts?.load(f).catch(() => [])),
+          ...["400 40px 'Bevan'", "700 40px 'Playfair Display'", "600 40px 'Playfair Display'", "400 40px Lora"].map((f) => document.fonts?.load(f).catch(() => [])),
         ]);
         if (gone || !canvas.current) return;
         const css = getComputedStyle(document.documentElement);
@@ -122,6 +125,11 @@ export const World3D = ({ room, settled, onSettled, busy, onSecret, onActivity, 
       built?.dispose();
     };
   }, [portrait, lateNight, theme]);
+
+  const { playing } = usePhonograph();
+  useEffect(() => {
+    if (world.current) world.current.playing = playing;
+  }, [playing, ready]);
 
   // Set off whenever the room changes
   useEffect(() => {
@@ -187,6 +195,7 @@ export const World3D = ({ room, settled, onSettled, busy, onSecret, onActivity, 
   const use = useCallback(
     (id: ThingId) => {
       if (id === "secret") return onSecret();
+      if (id === "music") return phonograph.tap();
       world.current?.lean(id);
       window.setTimeout(() => {
         if (id === "readings") show("poems");

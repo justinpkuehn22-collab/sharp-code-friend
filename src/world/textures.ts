@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { markBox, markShapes, padTurn, penTurn } from "@/lib/house-mark";
 
 export const seeded = (seed: number) => {
   let s = seed;
@@ -105,23 +106,38 @@ export const dialTexture = () =>
     });
   });
 
-// The house sign: the nib and keyhole, then the cast letters
+// The house sign: the pen and pad, then the name in cast slab letters
 export const signTexture = () =>
-  paint(1280, 256, (c) => {
-    c.clearRect(0, 0, 1280, 256);
-    const brass = c.createLinearGradient(0, 40, 0, 216);
-    for (const [at, col] of [[0, "#f2dc9c"], [0.42, "#cda252"], [0.58, "#86602a"], [0.8, "#d3ac5e"], [1, "#8f6a33"]] as const) brass.addColorStop(at, col);
-    c.fillStyle = brass;
-    c.save();
-    c.translate(70, 20);
-    c.scale(2.2, 2.2);
-    c.fill(new Path2D("M18 2h28v13h-3v4c0 7 15 15 15 33 0 17-15 29-26 43C21 81 6 69 6 52c0-18 15-26 15-33v-4h-3z M32 33a9 9 0 0 0-4.6 16.7L24 65h16l-3.4-15.3A9 9 0 0 0 32 33z M31.1 65h1.8v23h-1.8z"), "evenodd");
-    c.restore();
+  paint(1536, 256, (c) => {
+    c.clearRect(0, 0, 1536, 256);
+    const k = 232 / markBox.h;
+    c.lineCap = "round";
+    for (const s of markShapes) {
+      const t = s.on === "pad" ? padTurn : penTurn;
+      c.save();
+      c.translate(20, 12);
+      c.scale(k, k);
+      c.translate(t.x, t.y);
+      c.rotate((t.deg * Math.PI) / 180);
+      const p = new Path2D(s.d);
+      if (s.fill) {
+        c.fillStyle = s.fill;
+        c.fill(p);
+      }
+      if (s.line) {
+        c.strokeStyle = s.line;
+        c.lineWidth = s.width ?? 1;
+        c.stroke(p);
+      }
+      c.restore();
+    }
     c.textAlign = "left";
     c.textBaseline = "middle";
-    c.font = "400 214px 'League Gothic', Impact, sans-serif";
-    (c as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "8px";
-    c.fillText("THE POETRY ROOM", 252, 134, 980);
+    c.font = "400 100px 'Bevan', Rockwell, Georgia, serif";
+    for (const [dy, col] of [[6, "#3a2812"], [0, "#c9a052"]] as const) {
+      c.fillStyle = col;
+      c.fillText("THE POETRY ROOM", 316, 128 + dy, 1200);
+    }
   });
 
 export const slateTexture = () =>
@@ -138,7 +154,7 @@ export const slateTexture = () =>
     c.textAlign = "center";
     c.textBaseline = "middle";
     c.fillStyle = "#eceadb";
-    c.font = "400 128px 'League Gothic', Impact, sans-serif";
+    c.font = "400 76px 'Bevan', Rockwell, Georgia, serif";
     c.fillText("RHYME SCHOOL", 512, 120);
     c.font = "400 62px 'Playfair Display', Georgia, serif";
     const row = (y: number, words: Array<[string, string]>) => {

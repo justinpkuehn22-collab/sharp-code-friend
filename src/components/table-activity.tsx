@@ -247,7 +247,7 @@ const DiceRoll = ({ onWrite }: { onWrite: TableActivityProps["onWrite"] }) => {
       </div>
       <div className={cn("transition-opacity duration-300", rolling && "opacity-0")} aria-live="polite">
         <p className="text-sm text-amber-100/65">Write a poem in</p>
-        <p className="mt-1 font-deco text-3xl text-amber-100">{r.form.name}</p>
+        <p className="mt-1 font-deco text-2xl text-amber-100">{r.form.name}</p>
         <div className="mt-3 flex justify-center"><SchemeTiles pattern={r.form.pattern.split("/").slice(0, 2).join("/")} small /></div>
         <p className="mt-6 text-sm text-amber-100/65">The catch</p>
         <p className="mt-1 font-display text-xl italic text-amber-50">{r.rule}</p>
@@ -273,7 +273,7 @@ export const TableActivity = ({ activity, onClose, onSaveDraft, onWrite }: Table
       {activity && (
         <>
           <DialogHeader className="mb-4 space-y-0 text-left">
-            <DialogTitle className="font-deco text-3xl font-normal text-amber-100">{titles[activity][0]}</DialogTitle>
+            <DialogTitle className="font-deco text-2xl font-normal text-amber-100">{titles[activity][0]}</DialogTitle>
             <DialogDescription className="sr-only">{titles[activity][1]}</DialogDescription>
           </DialogHeader>
           {activity === "duel" && <Duel />}
