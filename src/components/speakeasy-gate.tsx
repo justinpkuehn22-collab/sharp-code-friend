@@ -1,5 +1,6 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { HouseSign } from "@/components/house-sign";
 import { WhiskeyGlass } from "@/components/whiskey-glass";
 import { codeFromInviteHash, signIn, TooManyAttemptsError, WrongCodeError } from "@/services/shelf-service";
 import { clearLegacyStorage, isSessionValid, useSessionStore } from "@/stores/session-store";
@@ -112,7 +113,7 @@ export const SpeakeasyGate = ({ children }: { children: ReactNode }) => {
             </button>
           </div>
         ) : (
-          <p className="font-display text-lg italic text-amber-200/70 animate-pulse">Pouring you a drink…</p>
+          <p className="font-display text-lg italic text-amber-200/70 animate-pulse">Finding your table…</p>
         )}
       </div>
     );
@@ -122,10 +123,7 @@ export const SpeakeasyGate = ({ children }: { children: ReactNode }) => {
 
   return (
     <main className="speakeasy-wall relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 py-10">
-      {/* Neon sign */}
-      <p className="neon-amber mb-8 animate-neon-flicker font-['Dancing_Script',cursive] text-4xl sm:text-5xl" aria-hidden="true">
-        The poetry room
-      </p>
+      <HouseSign small className="mb-8" />
 
       {/* Wall sconces */}
       <div className="pointer-events-none absolute left-[8%] top-[22%] hidden h-24 w-24 animate-candle rounded-full bg-amber-500/20 blur-2xl sm:block" />

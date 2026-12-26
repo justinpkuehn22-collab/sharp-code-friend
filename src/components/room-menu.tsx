@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, ClipboardPaste, Copy, Eye, EyeOff, GraduationCap, Keyboard, LogOut, Menu, MoonStar, Palette, Share2 } from "lucide-react";
+import { BarChart3, BookOpen, ClipboardPaste, Copy, GraduationCap, Keyboard, LogOut, Menu, MoonStar, Palette, Share2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -17,13 +17,11 @@ import { useRoomTheme } from "@/components/room-theme-picker";
 
 interface RoomMenuProps {
   isOwner: boolean;
-  viewAsGuest: boolean;
   className: string;
   onShare: () => void;
   onLibrary?: () => void;
   onStudy?: () => void;
   onInsights: () => void;
-  onToggleGuestView: () => void;
   onCopyAll: () => void;
   onPaste: () => void;
   onLeave: () => void;
@@ -33,14 +31,13 @@ const content = "z-[70] w-56 border-amber-300/25 bg-stone-950/95 text-amber-100"
 const item = "gap-2 focus:bg-white/10 focus:text-amber-50";
 
 // Everything that isn't writing lives here, so the room stays uncluttered
-export const RoomMenu = ({ isOwner, viewAsGuest, className, onShare, onLibrary, onStudy, onInsights, onToggleGuestView, onCopyAll, onPaste, onLeave }: RoomMenuProps) => {
+export const RoomMenu = ({ isOwner, className, onShare, onLibrary, onStudy, onInsights, onCopyAll, onPaste, onLeave }: RoomMenuProps) => {
   const { setRoomTheme, setOwnerTheme, lateNight, setLateNight, typewriterSounds, setTypewriterSounds } = useLoungeStore();
   const theme = useRoomTheme();
-  const owner = isOwner && !viewAsGuest;
   // The owner's change is for this visit; a guest's stays on their device
   const pickTheme = (t: RoomTheme) => {
-    if (owner) setOwnerTheme(t);
-    else if (!viewAsGuest) setRoomTheme(t);
+    if (isOwner) setOwnerTheme(t);
+    else setRoomTheme(t);
   };
 
   return (
@@ -51,12 +48,12 @@ export const RoomMenu = ({ isOwner, viewAsGuest, className, onShare, onLibrary, 
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className={content}>
-        {owner && onStudy && (
+        {isOwner && onStudy && (
           <DropdownMenuItem className={item} onSelect={onStudy}>
             <GraduationCap size={14} aria-hidden="true" /> The study
           </DropdownMenuItem>
         )}
-        {owner && (
+        {isOwner && (
           <>
             {onLibrary && (
               <DropdownMenuItem className={item} onSelect={onLibrary}>
@@ -71,12 +68,6 @@ export const RoomMenu = ({ isOwner, viewAsGuest, className, onShare, onLibrary, 
             </DropdownMenuItem>
             <DropdownMenuSeparator className="bg-amber-100/10" />
           </>
-        )}
-        {isOwner && (
-          <DropdownMenuItem className={item} onSelect={onToggleGuestView}>
-            {viewAsGuest ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
-            {viewAsGuest ? "Back to admin view" : "View as guest"}
-          </DropdownMenuItem>
         )}
         <DropdownMenuSub>
           <DropdownMenuSubTrigger className={item}>
@@ -95,7 +86,7 @@ export const RoomMenu = ({ isOwner, viewAsGuest, className, onShare, onLibrary, 
         <DropdownMenuCheckboxItem className={item} checked={lateNight} onCheckedChange={(v) => setLateNight(v === true)}>
           <MoonStar size={14} aria-hidden="true" /> Late night
         </DropdownMenuCheckboxItem>
-        {owner && (
+        {isOwner && (
           <>
             <DropdownMenuCheckboxItem className={item} checked={typewriterSounds} onCheckedChange={(v) => setTypewriterSounds(v === true)}>
               <Keyboard size={14} aria-hidden="true" /> Typewriter sounds

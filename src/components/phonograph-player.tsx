@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Pause, Play, SkipBack, SkipForward, Volume1, Volume2 } from "lucide-react";
 import { phonograph } from "@/lib/audio/phonograph";
-import { songbook } from "@/lib/audio/jazz-score";
+import { houseBand, originals, records, type RecordSide } from "@/lib/audio/records";
 import { useLoungeStore } from "@/stores/lounge-store";
 import { cn } from "@/lib/utils";
 
@@ -11,11 +11,11 @@ const useRecordState = () =>
     () => `${phonograph.playing ? 1 : 0}:${phonograph.track}`,
   );
 
-// A gramophone in the corner, playing the house band's records: original tunes made live in the browser
+// The record player in the corner: the house band, and original records from the twenties
 export const PhonographPlayer = () => {
   useRecordState();
   const playing = phonograph.playing;
-  const tune = phonograph.tune;
+  const side = phonograph.side;
   const [open, setOpen] = useState(false);
   const { musicVolume, setMusicVolume } = useLoungeStore();
 
@@ -27,27 +27,41 @@ export const PhonographPlayer = () => {
   useEffect(() => () => phonograph.stop(), []);
 
   const toggle = () => {
-    if (playing) {
-      phonograph.stop();
-    } else {
-      phonograph.setVolume(musicVolume);
-      phonograph.start();
-      setOpen(true);
-    }
+    phonograph.setVolume(musicVolume);
+    phonograph.toggle();
+    if (!playing) setOpen(true);
   };
 
-  const goTo = (index: number) => {
-    const steps = (index - phonograph.track + songbook.length) % songbook.length;
-    for (let i = 0; i < steps; i++) phonograph.skip(1);
-    if (!phonograph.playing) phonograph.start();
+  const row = (r: RecordSide) => {
+    const current = r.id === side.id;
+    return (
+      <li key={r.id}>
+        <button
+          type="button"
+          onClick={() => {
+            phonograph.setVolume(musicVolume);
+            phonograph.choose(records.indexOf(r));
+          }}
+          className={cn("flex w-full items-baseline gap-2 rounded px-1.5 py-1.5 text-left hover:bg-white/5", current ? "text-amber-300" : "text-amber-100/85")}
+          aria-current={current ? "true" : undefined}
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13px] leading-tight">{r.title}</span>
+            <span className="block text-[11px] leading-snug text-amber-100/55">{r.by}</span>
+          </span>
+          {r.year && <span className="text-[11px] tabular-nums text-amber-100/55">{r.year}</span>}
+        </button>
+      </li>
+    );
   };
 
   return (
     <div className="fixed bottom-3 right-3 z-40 flex items-end gap-2 sm:bottom-4 sm:right-4">
       {open && (
-        <div className="mb-1 w-[min(16rem,calc(100vw-6rem))] animate-fade-in rounded-md border border-amber-300/25 bg-stone-950/95 p-3 text-amber-100 shadow-xl backdrop-blur">
+        <div className="mb-1 flex max-h-[min(30rem,72vh)] w-[min(18rem,calc(100vw-6rem))] flex-col animate-fade-in rounded-md border border-amber-300/25 bg-stone-950/95 p-3 text-amber-100 shadow-xl backdrop-blur">
           <p className="text-[10px] uppercase tracking-[0.2em] text-amber-400/80">{playing ? "Now playing" : "On the turntable"}</p>
-          <p className="font-display text-sm italic text-amber-50">{tune.title}</p>
+          <p className="font-display text-sm italic text-amber-50">{side.title}</p>
+          <p className="text-[11px] text-amber-100/60">{side.by}{side.year ? `, ${side.year}` : ""}</p>
 
           <div className="mt-2 flex items-center justify-between">
             <button type="button" onClick={() => phonograph.skip(-1)} className="rounded-full p-1.5 text-amber-100/70 hover:text-amber-50" aria-label="Previous record">
@@ -71,30 +85,20 @@ export const PhonographPlayer = () => {
               step={0.05}
               value={musicVolume}
               onChange={(e) => setMusicVolume(Number(e.target.value))}
-              className="h-1 flex-1 cursor-pointer accent-amber-500"
+              className="h-1 flex-1 cursor-pointer accent-[hsl(43_62%_56%)]"
             />
             <Volume2 size={12} aria-hidden="true" />
           </label>
 
-          <ol className="mt-3 space-y-0.5 border-t border-amber-100/10 pt-2" aria-label="Records">
-            {songbook.map((t, i) => (
-              <li key={t.id}>
-                <button
-                  type="button"
-                  onClick={() => goTo(i)}
-                  className={cn(
-                    "flex w-full items-center gap-2 rounded px-1.5 py-1 text-left text-xs hover:bg-white/5",
-                    i === phonograph.track ? "text-amber-300" : "text-amber-100/70",
-                  )}
-                  aria-current={i === phonograph.track ? "true" : undefined}
-                >
-                  <span className="w-3 text-[10px] tabular-nums opacity-60">{i + 1}</span>
-                  <span className="flex-1">{t.title}</span>
-                  <span className="text-[10px] capitalize opacity-50">{t.style}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
+          <div className="-mr-2 mt-3 min-h-0 overflow-y-auto border-t border-amber-100/10 pr-2 pt-2" data-no-swipe>
+            <p className="px-1.5 pb-1 font-deco text-lg text-amber-200">The house band</p>
+            <ol>{houseBand.map(row)}</ol>
+            <p className="px-1.5 pb-1 pt-3 font-deco text-lg text-amber-200">Original records</p>
+            <ol>{originals.map(row)}</ol>
+            <a href="/music/CREDITS.txt" target="_blank" rel="noreferrer" className="block px-1.5 pb-1 pt-3 text-[11px] text-amber-100/50 underline-offset-2 hover:underline">
+              Credits
+            </a>
+          </div>
         </div>
       )}
 

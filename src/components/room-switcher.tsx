@@ -16,7 +16,7 @@ export const useRooms = (allowed: boolean, busy: boolean, inWorld: boolean) => {
   const [chosen, setRoom] = useState<Room>("shelf");
   const [opening, setOpening] = useState(false);
   const [found, setFound] = useState(false);
-  // Guests (and the owner looking as one) only ever have the shelf
+  // Guests only ever have the shelf
   const room: Room = allowed ? chosen : "shelf";
   const timer = useRef<number>();
   const go = useCallback((to: Room) => {

@@ -11,7 +11,5 @@ export const houseTheme: RoomTheme = "emerald";
 
 // Which theme the room should wear right now. The owner's change lasts for the visit;
 // a guest's pick is remembered on their device.
-export const effectiveTheme = (o: { role: Role | null; guestPreview: boolean; ownerChoice: RoomTheme | null; localChoice: RoomTheme | null }): RoomTheme => {
-  if (o.guestPreview) return houseTheme;
-  return (o.role === "admin" ? o.ownerChoice : o.localChoice) ?? houseTheme;
-};
+export const effectiveTheme = (o: { role: Role | null; ownerChoice: RoomTheme | null; localChoice: RoomTheme | null }): RoomTheme =>
+  (o.role === "admin" ? o.ownerChoice : o.localChoice) ?? houseTheme;

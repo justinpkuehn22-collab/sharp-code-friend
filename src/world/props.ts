@@ -109,24 +109,6 @@ export const bookcase = (kit: Kit, w: number, h: number, rows: number, seed: num
   return { group, goldBook };
 };
 
-// ---------- Bar ----------
-const bottleShapes: Array<Array<[number, number]>> = [
-  [[0, 0], [0.042, 0], [0.045, 0.01], [0.045, 0.2], [0.04, 0.24], [0.016, 0.29], [0.014, 0.38], [0.018, 0.385], [0.018, 0.4], [0, 0.4]],
-  [[0, 0], [0.055, 0], [0.06, 0.015], [0.06, 0.15], [0.045, 0.2], [0.016, 0.235], [0.015, 0.33], [0.019, 0.335], [0.019, 0.35], [0, 0.35]],
-  [[0, 0], [0.062, 0], [0.066, 0.02], [0.05, 0.11], [0.022, 0.23], [0.015, 0.33], [0.019, 0.335], [0.019, 0.35], [0, 0.35]],
-];
-export const bottle = (kit: Kit, shape: number, color: string) => {
-  const g = new THREE.Group();
-  const pts = bottleShapes[shape % 3];
-  const glass = new THREE.MeshStandardMaterial({ color, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.74, emissive: color, emissiveIntensity: 0.16 });
-  g.add(mesh(lathe(pts), glass));
-  const top = pts[pts.length - 1][1];
-  g.add(cyl(0.02, 0.02, 0.05, kit.brass, 0, top + 0.005, 0, 16));
-  const r = pts[3][0] * (shape === 2 ? 0.98 : 1.02);
-  if (shape !== 2) g.add(mesh(new THREE.CylinderGeometry(r, r, 0.09, 24, 1, true, -0.8, 1.6), new THREE.MeshStandardMaterial({ color: "#e2d6b6", roughness: 0.8 }), 0, 0.095, 0));
-  return g;
-};
-
 // ---------- Clock ----------
 export interface ClockModel {
   group: THREE.Group;
@@ -362,18 +344,6 @@ export const metronome = (kit: Kit) => {
   return { group: g, arm };
 };
 
-export const flight = (kit: Kit) => {
-  const g = new THREE.Group();
-  g.add(soft(0.52, 0.02, 0.12, 0.008, kit.wood, 0, 0.012, 0));
-  const glass = new THREE.MeshStandardMaterial({ color: "#e8f2ee", transparent: true, opacity: 0.2, roughness: 0.04, metalness: 0.2, side: THREE.DoubleSide, depthWrite: false });
-  ["#e8cf6a", "#d9a83a", "#9c6a26", "#6a1c2a", "#7d9a4a"].forEach((c, i) => {
-    const x = (i - 2) * 0.098;
-    const h = [0.055, 0.062, 0.048, 0.058, 0.05][i];
-    g.add(cyl(0.029, 0.025, h, new THREE.MeshStandardMaterial({ color: c, roughness: 0.1, emissive: c, emissiveIntensity: 0.3 }), x, 0.026 + h / 2, 0), cyl(0.036, 0.028, 0.1, glass, x, 0.073, 0));
-  });
-  return g;
-};
-
 export const candle = (kit: Kit) => {
   const g = new THREE.Group();
   g.add(mesh(lathe([[0, 0], [0.055, 0], [0.058, 0.006], [0.02, 0.014], [0.014, 0.05], [0.042, 0.062], [0.042, 0.068], [0, 0.068]]), kit.brass));
@@ -384,6 +354,8 @@ export const candle = (kit: Kit) => {
   flame.position.y = 0.198;
   const halo = glowSprite(kit, "#ffc861", 0.6, 0.5);
   halo.position.y = 0.24;
+  // Otherwise the table slices a straight edge through the glow
+  halo.material.depthTest = false;
   g.add(flame, halo);
   return { group: g, flame, halo };
 };
@@ -449,25 +421,71 @@ export const armchair = (kit: Kit) => {
   return g;
 };
 
-// Stands the card up like a tent on the table
-export const tentCard = (poet: string, title: string) => {
+// A tombstone radio, about 1934
+export const radio = (kit: Kit) => {
   const g = new THREE.Group();
-  const face = new THREE.MeshStandardMaterial({ map: tex.cardTexture(poet, title), color: "#cfc7b6", roughness: 0.85, side: THREE.DoubleSide });
-  for (const s of [1, -1]) {
-    const p = mesh(new THREE.PlaneGeometry(0.26, 0.195), face, 0, 0.094, s * 0.028);
-    p.rotation.x = -s * 0.29;
-    g.add(p);
+  const arch = (w: number, h: number, straight: number) => {
+    const s = new THREE.Shape();
+    s.moveTo(-w / 2, 0);
+    s.lineTo(w / 2, 0);
+    s.lineTo(w / 2, straight);
+    s.bezierCurveTo(w / 2, h * 0.86, w * 0.3, h, 0, h);
+    s.bezierCurveTo(-w * 0.3, h, -w / 2, h * 0.86, -w / 2, straight);
+    s.closePath();
+    return s;
+  };
+  const front = 0.13;
+  g.add(mesh(new THREE.ExtrudeGeometry(arch(0.56, 0.76, 0.42), { depth: 0.24, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 3, curveSegments: 32 }), kit.wood, 0, 0.03, front - 0.24));
+  g.add(box(0.64, 0.035, 0.34, kit.darkWood, 0, 0.018, 0.01));
+  g.add(mesh(new THREE.ShapeGeometry(arch(0.36, 0.31, 0.1), 32), mat("#6a5230", 0.95), 0, 0.41, front + 0.014));
+  for (const x of [-0.12, -0.06, 0, 0.06, 0.12]) g.add(box(0.016, 0.31 - Math.abs(x) * 0.9, 0.012, kit.darkWood, x, 0.41 + (0.31 - Math.abs(x) * 0.9) / 2, front + 0.018));
+  g.add(box(0.36, 0.016, 0.012, kit.darkWood, 0, 0.5, front + 0.02));
+  const glass = new THREE.MeshStandardMaterial({ color: "#ffd98a", emissive: "#ffb84a", emissiveIntensity: 0.9, roughness: 0.4 });
+  g.add(mesh(new THREE.ShapeGeometry(arch(0.22, 0.13, 0.04), 24), glass, 0, 0.23, front + 0.016));
+  g.add(mesh(new THREE.TorusGeometry(0.115, 0.008, 10, 40, Math.PI), kit.brass, 0, 0.25, front + 0.016), box(0.24, 0.012, 0.012, kit.brass, 0, 0.228, front + 0.018));
+  const needle = box(0.005, 0.09, 0.004, mat("#6d1a22"), 0.02, 0.28, front + 0.022);
+  needle.rotation.z = -0.4;
+  g.add(needle);
+  for (const x of [-0.15, 0, 0.15]) {
+    const k = cyl(0.03, 0.034, 0.03, kit.darkWood, x, 0.13, front + 0.028, 24);
+    k.rotation.x = Math.PI / 2;
+    const ring = mesh(new THREE.TorusGeometry(0.034, 0.004, 8, 28), kit.brass, x, 0.13, front + 0.016);
+    g.add(k, ring);
   }
   return g;
 };
 
-export const inkedPage = (kit: Kit) => {
+// A bandstand microphone: chrome ribs, a green enamel band and a heavy foot
+export const microphone = (kit: Kit) => {
   const g = new THREE.Group();
-  const p = mesh(new THREE.PlaneGeometry(0.24, 0.32), new THREE.MeshStandardMaterial({ map: tex.inkedTexture(), color: "#b9b09c", roughness: 0.9 }), 0, 0.004, 0);
-  p.rotation.x = -Math.PI / 2;
-  const pen = cyl(0.006, 0.006, 0.15, kit.green, 0.15, 0.008, 0.03, 12);
-  pen.rotation.set(Math.PI / 2, 0, 0.35);
-  g.add(p, pen);
-  g.rotation.y = 0.18;
+  const chrome = mat("#cfc9bd", 0.2, 1);
+  g.add(mesh(lathe([[0, 0], [0.085, 0], [0.088, 0.01], [0.06, 0.022], [0.018, 0.03], [0.014, 0.05], [0, 0.05]]), chrome), cyl(0.0085, 0.0085, 0.14, chrome, 0, 0.11, 0, 14), cyl(0.016, 0.016, 0.025, kit.brass, 0, 0.18, 0, 18));
+  const head = new THREE.Group();
+  head.position.set(0, 0.19, 0);
+  head.rotation.x = -0.16;
+  const width = (t: number) => 0.058 * Math.sqrt(Math.max(0, 1 - Math.abs(2 * t - 1) ** 3.2));
+  const core = mesh(lathe(Array.from({ length: 17 }, (_, i) => [width(i / 16) * 0.86, (i / 16) * 0.17] as [number, number])), mat("#14110e", 0.8));
+  core.scale.z = 0.72;
+  head.add(core);
+  for (let i = 1; i < 12; i++) {
+    const t = i / 12;
+    if (t > 0.42 && t < 0.62) continue;
+    const rib = mesh(new THREE.TorusGeometry(width(t), 0.0036, 8, 40).rotateX(Math.PI / 2), chrome, 0, t * 0.17, 0);
+    rib.scale.z = 0.76;
+    head.add(rib);
+  }
+  for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+    const spine = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 13 }, (_, i) => new THREE.Vector3(Math.sin(a) * width(i / 12) * 1.03, (i / 12) * 0.17, Math.cos(a) * width(i / 12) * 0.78))), 30, 0.0052, 8), chrome);
+    head.add(spine);
+  }
+  const band = cyl(0.0605, 0.0605, 0.032, kit.green, 0, 0.088, 0, 40);
+  band.scale.z = 0.78;
+  head.add(band);
+  for (const y of [0.072, 0.104]) {
+    const r = mesh(new THREE.TorusGeometry(0.061, 0.0025, 8, 44).rotateX(Math.PI / 2), kit.brass, 0, y, 0);
+    r.scale.z = 0.78;
+    head.add(r);
+  }
+  g.add(head);
   return g;
 };

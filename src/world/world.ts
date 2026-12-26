@@ -5,14 +5,11 @@ import type { Room } from "@/components/room-switcher";
 import * as props from "@/world/props";
 import * as tex from "@/world/textures";
 
-export type ThingId = "readings" | "schemes" | "write" | "pour" | "flights" | "ear" | "blackout" | "sprint" | "dice" | "duel" | "secret";
+export type ThingId = "readings" | "schemes" | "voice" | "ear" | "sprint" | "dice" | "duel" | "secret";
 export interface WorldOptions {
   wallHue: number;
-  neonHue: number;
   lateNight: boolean;
   portrait: boolean;
-  poet: string;
-  title: string;
 }
 interface Stop {
   p: [number, number, number];
@@ -180,18 +177,19 @@ export class World {
     const low = props.bookcase(kit, W - 0.12, 0.8, 1, 19);
     low.group.position.set(0, -0.06, -0.06);
     g.add(low.group);
-    const shelf = new THREE.MeshStandardMaterial({ color: "#cfe6dc", transparent: true, opacity: 0.4, roughness: 0.05, metalness: 0.2 });
-    const cols = ["#17805a", "#d39a34", "#9ec7c6", "#c4d36a", "#8d1f33", "#d8ab4a", "#1a6d50", "#a8d0cd"];
+    // Only what's on the real shelf: a radio on one side, a typewriter on the other
+    const radio = props.radio(kit);
+    radio.scale.setScalar(1.15);
+    radio.position.set(-1.08, 0.825, -0.1);
+    radio.rotation.y = 0.12;
+    const machine = props.typewriter(kit);
+    machine.scale.setScalar(1.75);
+    machine.position.set(1.08, 0.825, -0.02);
+    machine.rotation.y = -0.14;
+    g.add(radio, machine);
     for (const side of [-1, 1]) {
-      g.add(props.box(0.92, 0.014, 0.26, shelf, side * 1.1, 1.62, -0.12));
-      for (let i = 0; i < 6; i++) {
-        const b = props.bottle(kit, i * 2 + (side > 0 ? 1 : 0), cols[(i + (side > 0 ? 4 : 0)) % 8]);
-        b.scale.setScalar(1.25);
-        b.position.set(side * (0.8 + (i % 3) * 0.3), i < 3 ? 1.63 : 0.83, -0.12);
-        g.add(b);
-      }
-      const halo = props.glowSprite(kit, "#ffbf57", 2.2, this.o.lateNight ? 0.12 : 0.3);
-      halo.position.set(side * 1.1, 1.75, -0.24);
+      const halo = props.glowSprite(kit, "#ffbf57", 2.2, this.o.lateNight ? 0.12 : 0.26);
+      halo.position.set(side * 1.1, 1.7, -0.24);
       g.add(halo);
     }
     const c = props.clock(kit);
@@ -199,11 +197,13 @@ export class World {
     c.group.position.set(0, 0.83, -0.2);
     g.add(c.group);
 
-    const neon = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 0.725), new THREE.MeshBasicMaterial({ map: tex.neonTexture(this.o.neonHue), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-    neon.position.set(0, 3.95, -0.3);
-    const neonLight = new THREE.PointLight(new THREE.Color().setHSL(this.o.neonHue / 360, 0.8, 0.5), 5, 4, 1.8);
-    neonLight.position.set(0, 3.95, 0.3);
-    g.add(neon, neonLight);
+    const letters = tex.signTexture();
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.68), new THREE.MeshStandardMaterial({ map: letters, transparent: true, roughness: 0.4, metalness: 0.35, emissive: "#ffffff", emissiveMap: letters, emissiveIntensity: this.o.lateNight ? 0.2 : 0.5 }));
+    sign.position.set(0, 3.95, -0.3);
+    const wash = props.glowSprite(kit, "#ffb84a", 4.4, this.o.lateNight ? 0.12 : 0.26);
+    wash.scale.set(5, 1.7, 1);
+    wash.position.set(0, 3.95, -0.36);
+    g.add(wash, sign);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 9), new THREE.MeshStandardMaterial({ map: tex.woodTexture(22, 13, 14), roughness: 0.35 }));
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(0, -0.06, 4);
@@ -385,20 +385,17 @@ export class World {
     this.candles.push(c);
     type Spot = [number, number, number, number];
     const at: Record<string, Spot> = tall
-      ? { write: [-0.4, -1.02, 0.95, 0.16], pour: [0.08, -1.2, 1, 0], ear: [0.5, -1.0, 1, -0.2], flights: [-0.36, -0.42, 0.8, 0.1], sprint: [0.5, -0.36, 1, 0], duel: [0.08, 0.05, 0.92, 0], blackout: [-0.45, 0.34, 0.85, 0], dice: [0.5, 0.42, 1, 0] }
-      : { write: [-1.13, -0.62, 1.15, 0.3], pour: [-0.52, -0.92, 1, 0.1], ear: [1.2, -0.72, 1.12, -0.3], flights: [0.5, -0.86, 1, -0.06], sprint: [0.68, -0.18, 1.1, 0], duel: [0, -0.24, 1.05, 0], blackout: [-0.98, 0.05, 1, 0.12], dice: [0.98, 0.06, 1.15, 0] };
+      ? { voice: [-0.42, -0.86, 1.15, 0.2], ear: [0.44, -0.92, 1.1, -0.2], sprint: [-0.46, 0.24, 1, 0], duel: [0.06, -0.2, 0.95, 0], dice: [0.46, 0.34, 1.05, 0] }
+      : { voice: [-0.82, -0.3, 1.4, 0.25], ear: [1.08, -0.62, 1.2, -0.3], sprint: [0.58, -0.5, 1.15, 0], duel: [0, -0.26, 1.1, 0], dice: [0.78, 0.02, 1.2, 0] };
     const put = (id: ThingId, obj: THREE.Object3D, anchor: [number, number, number]) => {
       const [x, z, k, turn] = at[id];
       obj.scale.setScalar(k);
       this.add(id, obj, x, z, anchor, turn);
     };
-    put("write", props.typewriter(kit), [0, 0, 0.27]);
-    put("pour", props.tentCard(o.poet, o.title), [0, 0, 0.1]);
+    put("voice", props.microphone(kit), [0, 0, 0.13]);
     put("ear", m.group, [0, 0, 0.14]);
-    put("flights", props.flight(kit), [0, 0, 0.12]);
     put("sprint", c.group, [0, 0, 0.11]);
     put("duel", props.chessSet(kit, 0.5), [0, 0, 0.3]);
-    put("blackout", props.inkedPage(kit), [0, 0, 0.21]);
     put("dice", props.dice(), [0.02, 0, 0.1]);
   }
 

@@ -1,8 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Candle, Dice } from "@/components/bar-props";
-import { BookWall, ChessBoard, Fireplace, FlightPaddle, InkedPage, Metronome, Typewriter } from "@/components/room-art";
+import { Microphone } from "@/components/period-pieces";
+import { BookWall, ChessBoard, Fireplace, Metronome } from "@/components/room-art";
 import type { Activity } from "@/components/table-activity";
-import { poemOfTheDay } from "@/lib/study";
 import { useStudyStore } from "@/stores/study-store";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +11,6 @@ interface StudySceneProps {
   opening: boolean;
   onSecret: () => void;
   onActivity: (a: Activity) => void;
-  onWrite: () => void;
 }
 
 // Something on the table you can pick up. Placed by its foot: across, up, and how tall,
@@ -32,9 +31,8 @@ const Thing = ({ name, onClick, at, phone, children }: { name: string; onClick: 
 const art = "h-full w-auto";
 
 // The study: a reading room behind the bar. Everything in it does something.
-export const StudyScene = ({ opening, onSecret, onActivity, onWrite }: StudySceneProps) => {
-  const { show, openPoem } = useStudyStore();
-  const poem = poemOfTheDay(Math.floor(Date.now() / 86_400_000));
+export const StudyScene = ({ opening, onSecret, onActivity }: StudySceneProps) => {
+  const show = useStudyStore((s) => s.show);
   return (
     <div className="study-room absolute inset-0 overflow-hidden">
       {/* Back wall */}
@@ -47,8 +45,8 @@ export const StudyScene = ({ opening, onSecret, onActivity, onWrite }: StudyScen
         </button>
 
         <button type="button" onClick={() => show("schemes")} className="slate absolute left-[34%] top-[13%] h-[36%] w-[32%] portrait:left-[33%] portrait:top-[15%] portrait:h-[33%] portrait:w-[34%]">
-          <span className="block font-['Dancing_Script',cursive] whitespace-nowrap text-[clamp(1.1rem,3.3vh,2.2rem)] font-bold portrait:text-[min(5.2vw,2.4rem)] leading-tight text-[hsl(60_20%_88%/0.92)]">Rhyme school</span>
-          <span className="mt-[2%] block font-['Dancing_Script',cursive] whitespace-nowrap text-[clamp(0.95rem,2.7vh,1.8rem)] leading-[1.25] portrait:text-[min(4.1vw,1.9rem)] text-[hsl(60_18%_84%/0.78)]">
+          <span className="block font-deco uppercase tracking-wide whitespace-nowrap text-[clamp(1.3rem,4vh,2.8rem)] portrait:text-[min(5.2vw,2.4rem)] leading-tight text-[hsl(60_20%_88%/0.92)]">Rhyme school</span>
+          <span className="mt-[2%] block font-display whitespace-nowrap text-[clamp(0.8rem,2.2vh,1.5rem)] leading-[1.25] portrait:text-[min(3.3vw,1.5rem)] text-[hsl(60_18%_84%/0.78)]">
             night <b className="text-[hsl(44_80%_70%)]">A</b> · stone <b className="text-[hsl(158_50%_66%)]">B</b>
             <br />
             light <b className="text-[hsl(44_80%_70%)]">A</b> · alone <b className="text-[hsl(158_50%_66%)]">B</b>
@@ -75,28 +73,16 @@ export const StudyScene = ({ opening, onSecret, onActivity, onWrite }: StudyScen
       <div className="study-front pointer-events-none absolute inset-0">
         <div className="study-table absolute inset-x-[-4%] bottom-0 h-[44%] portrait:h-[56%]" aria-hidden="true" />
 
-        <Thing name="Write" onClick={onWrite} at={[15, 26, 21]} phone={[21, 40, 25]}>
-          <Typewriter className={art} />
+        <Thing name="Speak a poem" onClick={() => onActivity("voice")} at={[17, 20, 27]} phone={[22, 38, 32]}>
+          <Microphone className={art} />
         </Thing>
-        <Thing name="Tonight's pour" onClick={() => openPoem(poem.id)} at={[32.5, 31, 14]} phone={[53, 41.5, 20]}>
-          <span className="paper menu-tent flex h-full w-[7.4em] flex-col items-center justify-center px-[0.5em] text-center">
-            <span className="font-body text-[0.62em] italic text-[hsl(350_55%_28%)]">{poem.poet}</span>
-            <span className="mt-[0.2em] line-clamp-3 font-display text-[0.86em] font-semibold leading-[1.15] text-stone-900">{poem.title}</span>
-          </span>
-        </Thing>
-        <Thing name="Tasting flights" onClick={() => show("flights")} at={[66.5, 29, 12]} phone={[24, 25.5, 14]}>
-          <FlightPaddle className={art} />
-        </Thing>
-        <Thing name="Train your ear" onClick={() => show("ear")} at={[86, 25, 21]} phone={[82, 40, 27]}>
+        <Thing name="Train your ear" onClick={() => show("ear")} at={[82, 23, 23]} phone={[82, 40, 27]}>
           <Metronome className={art} />
         </Thing>
-        <Thing name="Blackout" onClick={() => onActivity("blackout")} at={[15, 8, 15]} phone={[17, 9.5, 18]}>
-          <InkedPage className={art} />
-        </Thing>
-        <Thing name="By candlelight" onClick={() => onActivity("sprint")} at={[74.5, 8.5, 17]} phone={[79, 24, 25]}>
+        <Thing name="By candlelight" onClick={() => onActivity("sprint")} at={[70, 9, 18]} phone={[79, 24, 25]}>
           <Candle className="h-full w-[2.6em]" />
         </Thing>
-        <Thing name="Roll for it" onClick={() => onActivity("dice")} at={[88, 9.5, 8]} phone={[84, 11, 11]}>
+        <Thing name="Roll for it" onClick={() => onActivity("dice")} at={[86, 8.5, 9]} phone={[84, 11, 11]}>
           <Dice className={art} />
         </Thing>
         <Thing name="Play a poet" onClick={() => onActivity("duel")} at={[48, 8, 25]} phone={[54, 10.5, 26]}>

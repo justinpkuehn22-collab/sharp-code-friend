@@ -197,34 +197,3 @@ export const Metronome = ({ className }: { className?: string }) => (
     <path d="M47 14L55 3l8 11z" fill="hsl(43 60% 50%)" />
   </svg>
 );
-
-// Five small pours on a paddle
-export const FlightPaddle = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 260 96" className={cn("block", className)} aria-hidden="true">
-    <ellipse cx="130" cy="88" rx="126" ry="7" fill="hsl(0 0% 0% / .5)" />
-    <path d="M8 70h226c10 0 18 5 18 9s-8 8-18 8H8z" fill="hsl(calc(var(--wood-h) + 7) 46% 30%)" stroke="hsl(42 50% 45%)" strokeWidth="1.2" />
-    {[["hsl(48 75% 62%)", 0.5], ["hsl(43 72% 50%)", 0.62], ["hsl(38 65% 38%)", 0.45], ["hsl(350 52% 26%)", 0.58], ["hsl(90 38% 42%)", 0.5]].map(([c, f], i) => {
-      const x = 14 + i * 44;
-      const h = 50 * Number(f);
-      return (
-        <g key={i}>
-          <path d={`M${x + 3.5} ${72 - h}h25l-2 ${h - 2}h-21z`} fill={String(c)} />
-          <path d={`M${x} 16h32l-5 56h-22z`} fill="hsl(180 20% 92% / .1)" stroke="hsl(45 50% 88% / .6)" strokeWidth="1.5" />
-          <path d={`M${x + 6} 22l3 42`} stroke="white" strokeOpacity=".45" strokeWidth="2.2" strokeLinecap="round" />
-        </g>
-      );
-    })}
-  </svg>
-);
-
-export const InkedPage = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 180 130" className={cn("block", className)} aria-hidden="true">
-    <path d="M14 122L30 8l138 10-8 108z" fill="hsl(0 0% 0% / .4)" transform="translate(4 5)" />
-    <path d="M14 118L30 6l138 8-10 110z" fill="hsl(42 42% 84%)" />
-    {[24, 37, 50, 63, 76, 89, 102].map((y, i) => (
-      <path key={y} d={`M${34 - i * 1.7} ${y}L${156 - i * 0.9} ${y + 7}`} stroke="hsl(20 18% 10%)" strokeWidth="8.5" strokeDasharray={["70 26 200", "14 20 200", "96 18 200", "40 30 200", "200", "62 34 200", "20 24 200"][i]} />
-    ))}
-    <path d="M150 128l26-54 6 3-26 54-8 7z" fill="hsl(158 40% 14%)" />
-    <path d="M172 82l4-8 6 3-4 8z" fill="hsl(43 62% 52%)" />
-  </svg>
-);
